@@ -1,0 +1,25 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SolanaWalletProvider } from './wallet/WalletProvider';
+import App from './app/App';
+import './styles/index.css';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      queryFn: () => {
+      }
+    }
+  }
+});
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <SolanaWalletProvider>
+        <App />
+      </SolanaWalletProvider>
+    </QueryClientProvider>
+  </StrictMode>
+);
