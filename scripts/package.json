@@ -1,0 +1,17 @@
+{
+  "name": "neon-curve-hardhat-scripts",
+  "version": "1.0.0",
+  "description": "A set of hardhat scripts to demonstrate interactions with Curve protocol pools deployed on NeonEVM\"",
+  "main": "hardhat.config.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "maxpolizzo@gmail.com",
+  "license": "MIT",
+  "dependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "@openzeppelin/contracts": "^5.2.0",
+    "dotenv": "^16.4.7",
+    "hardhat": "^2.22.19"
+  }
+}

@@ -1,0 +1,32 @@
+# Hardhat scripts
+
+We provide a set of Hardhat scripts to demonstrate interactions with Curve protocol pools deployed on NeonEVM.
+
+## Environment variables
+
+Make sure to add a `.env` file to the root of the `scripts` directory containing the following:
+
+```shell
+DEPLOYER_PRIVATE_KEY=< your hex-encoded deployer EVM private key without 0x prefix >
+ADMIN_PRIVATE_KEY=< your hex-encoded admin EVM private key without 0x prefix >
+USER_PRIVATE_KEY=< your hex-encoded user EVM private key without 0x prefix >
+NEON_EVM_NODE=< https://curve-stand.neontest.xyz/ or https://devnet.neonevm.org>
+NEON_FAUCET= < https://curve-stand.neontest.xyz/request_neon (works only on curvestand network) >
+```
+
+## Configuration
+
+The `config.js` file lets you configure how scripts will be run.
+
+**IMPORTANT: this file must contain the address of an already deployed [CurveStableSwapFactory](https://github.com/curvefi/curve-core/blob/main/contracts/amm/stableswap/factory/factory_v_100.vy) 
+contract (address shouyld be added to the `stableswap_factory` field in `config.js`) for the scripts to run**
+
+Contracts that already have an address in that file will not be deployed again.
+
+It is also possible to customize deployed assets and pools presets.
+
+## Scripts
+
+- `create_stableswap_pool.js`: this script deploys `ERC20ForSPLMintable` tokens as specified in the 
+`config.js` file and creates a new _Curve stableswap_ pool using the presets found in that same file.
+Run with:  `npx hardhat run ./create_stableswap_pool.js --network <curvestand or neondevnet>`
