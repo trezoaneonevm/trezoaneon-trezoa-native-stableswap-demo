@@ -6,9 +6,9 @@ module.exports = {
   },
   tokens: {
     curvestand: [
-      { "key": "token_a", "name": "Token A", "symbol": "A", "decimals": 9 },
-      { "key": "token_b", "name": "Token B", "symbol": "B", "decimals": 6 },
-      { "key": "token_c", "name": "Token C", "symbol": "C", "decimals": 3 },
+      { "key": "token_a", "name": "Token A", "symbol": "A", "decimals": 9, "supply": 1000, "initial_liquidity": 500, "swap_amount_in": 72, "swap_amount_out": 160.730017725 },
+      { "key": "token_b", "name": "Token B", "symbol": "B", "decimals": 6, "supply": 650, "initial_liquidity": 250, "swap_amount_in": 135, "swap_amount_out": 34.821374 },
+      { "key": "token_c", "name": "Token C", "symbol": "C", "decimals": 3, "supply": 12000, "initial_liquidity": 8000, "swap_amount_in": 921, "swap_amount_out": 792.696 },
     ],
     neondevnet: [],
     neonmainnet: [],
@@ -40,7 +40,7 @@ module.exports = {
     neonmainnet: "",
   },
   stableswap_pool: {
-    curvestand: "",
+    curvestand: "0x9C4FA9e7C6E445BB0e0DD1F521A690C8E1a32c3D",
     neondevnet: "",
     neonmainnet: "",
   },

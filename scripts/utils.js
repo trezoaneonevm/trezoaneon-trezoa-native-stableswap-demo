@@ -115,6 +115,8 @@ async function deployERC20ForSPLMintableTokens(erc20ForSPLFactory) {
 }
 
 module.exports = {
+  asyncLoop,
+  airdropNEON,
   deployERC20ForSPLFactory,
   deployERC20ForSPLMintableTokens
 }

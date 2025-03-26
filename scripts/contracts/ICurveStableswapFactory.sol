@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-interface IStableswapFactory {
+interface ICurveStableswapFactory {
   struct PoolArray {
     address base_pool;
     address implementation;
@@ -30,5 +30,3 @@ interface IStableswapFactory {
     address[] memory oracles
   ) external returns (address pool);
 }
-
-
