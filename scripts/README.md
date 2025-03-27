@@ -37,6 +37,18 @@ Run with:  `npx hardhat run ./create_stableswap_pool.js --network <curvestand or
 
 - `swap_stableswap.js`: this script swaps tokens in the _Curve stableswap_ pool as specified in the
 `config.js` file after quoting expected input and output token amounts.
-  Make sure to add the address of the _Curve stableswap_ pool to the `stableswap_pool` field in 
+Make sure to add the address of the _Curve stableswap_ pool to the `stableswap_pool` field in 
 `config.js` before running this script.
 Run with:  `npx hardhat run ./swap_stableswap.js --network <curvestand or neondevnet>`
+
+- `provide_liquidity_stableswap.js`: this script provides additional liquidity to the _Curve stableswap_ 
+pool as specified in the `config.js` file.
+Make sure to add the address of the _Curve stableswap_ pool to the `stableswap_pool` field in
+`config.js` before running this script.
+Run with:  `npx hardhat run ./provide_liquidity_stableswap.js --network <curvestand or neondevnet>`
+
+- `withdraw_liquidity_stableswap.js`: this script withdraws liquidity from the _Curve stableswap_ pool using 
+three different functions: `remove_liquidity`, `remove_liquidity_imbalance` and `remove_liquidity_one_coin`.
+Make sure to add the address of the _Curve stableswap_ pool to the `stableswap_pool` field in `config.js` 
+before running this script.
+Run with:  `npx hardhat run ./withdraw_liquidity_stableswap.js --network <curvestand or neondevnet>`

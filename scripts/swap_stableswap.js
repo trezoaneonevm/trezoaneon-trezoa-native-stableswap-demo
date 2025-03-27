@@ -132,14 +132,13 @@ async function main(stableSwapPoolAddress = null) {
 
       const userBalanceAfter = await erc20ForSPLMintable.balanceOf(user.address)
 
-      console.log("\nSwapped " + config.tokens[network.name][swapCoinsAtIndex[index][0]]["swap_amount_in"].toString() + " " + config.tokens[network.name][swapCoinsAtIndex[index][0]]["name"] + " for " + ethers.formatUnits((userBalanceAfter - userBalanceBefore), config.tokens[network.name][swapCoinsAtIndex[index][1]]["decimals"]) + " " + config.tokens[network.name][swapCoinsAtIndex[index][1]]["name"])
+      console.log("\n\u{1F4B0}", "Swapped " + config.tokens[network.name][swapCoinsAtIndex[index][0]]["swap_amount_in"].toString() + " " + config.tokens[network.name][swapCoinsAtIndex[index][0]]["name"] + " for " + ethers.formatUnits((userBalanceAfter - userBalanceBefore), config.tokens[network.name][swapCoinsAtIndex[index][1]]["decimals"]) + " " + config.tokens[network.name][swapCoinsAtIndex[index][1]]["name"])
     },
     0,
     []
   )
 
   console.log("\n\u{2705} \x1b[32mSuccess!\x1b[0m\n")
-
 }
 
 main()
