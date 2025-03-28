@@ -15,6 +15,7 @@ import { JsonRpcProvider } from 'ethers';
 import { NEON_CORE_API_RPC_URL, PROXY_ENV, SOLANA_URL } from '../environments';
 import { simulateTransaction } from '../utils/solana';
 import { getTokensList } from '../api/tokens';
+import { TokensListResponse } from '../models';
 
 export interface ProxyConnectionContextData {
   chainId: number;
@@ -28,7 +29,7 @@ export interface ProxyConnectionContextData {
 }
 
 export const ProxyConnectionContext = createContext<ProxyConnectionContextData>({} as ProxyConnectionContextData);
-export const ProxyConnectionProvider = ({ children }) => {
+export const ProxyConnectionProvider = ({ children }: any) => {
   const { connected, publicKey, signTransaction } = useWallet();
   const { connection } = useConnection();
   const queryClient = useQueryClient();
@@ -38,15 +39,17 @@ export const ProxyConnectionProvider = ({ children }) => {
     return connection.getBalance(publicKey);
   };
 
-  const {} = useQuery({
+  const {} = useQuery<number>({
     queryKey: [`walletBalance`, publicKey],
     queryFn: () => getBalance(publicKey!),
     enabled: !!publicKey
   });
 
-  const {} = useQuery({
+  const {} = useQuery<TokensListResponse>({
     queryKey: [`addresses`],
-    queryFn: () => getTokensList(PROXY_ENV)
+    queryFn: () => getTokensList(PROXY_ENV),
+    enabled: true,
+    retry: false
   });
 
   const { data: proxyState } = useQuery({
@@ -59,7 +62,7 @@ export const ProxyConnectionProvider = ({ children }) => {
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash(commitment);
       transaction.recentBlockhash = transaction.recentBlockhash ? transaction.recentBlockhash : blockhash;
       transaction.lastValidBlockHeight = transaction.lastValidBlockHeight ? transaction.lastValidBlockHeight : lastValidBlockHeight;
-      transaction.feePayer = solanaUser.publicKey;
+      transaction.feePayer = solanaUser?.publicKey;
       const { value } = await simulateTransaction(connection, transaction, commitment);
       logJson(value.err);
       logJson(value.logs);
@@ -80,10 +83,11 @@ export const ProxyConnectionProvider = ({ children }) => {
     }
   };
 
-  const solanaUser = useMemo<SolanaNeonAccount>(() => {
+  const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
     if (connected && publicKey && proxyState) {
       return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
     }
+    return null;
   }, [connected, publicKey, proxyState]);
 
   useEffect(() => {

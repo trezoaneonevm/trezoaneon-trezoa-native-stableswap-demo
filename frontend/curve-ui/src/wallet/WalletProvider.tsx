@@ -5,7 +5,7 @@ import '@solana/wallet-adapter-react-ui/styles.css';
 import { SOLANA_URL } from '../environments';
 import { ProxyConnectionProvider } from './ProxyConnection';
 
-export const SolanaWalletProvider = ({ children }) => {
+export const SolanaWalletProvider = ({ children }: any) => {
   const endpoint = SOLANA_URL;
   const wallets = useMemo(() => [], []);
 

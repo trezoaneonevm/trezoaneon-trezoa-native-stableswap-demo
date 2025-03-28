@@ -4,15 +4,23 @@ import { useQuery } from '@tanstack/react-query';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { Navigate } from './Navigate';
 import './layout.css';
+import { useMemo } from 'react';
 
 const Header = () => {
   const { publicKey } = useWallet();
 
-  const { data: walletBalance } = useQuery({
+  const { data: walletBalance } = useQuery<number>({
     queryKey: [`walletBalance`, publicKey],
     enabled: false,
     staleTime: Infinity
   });
+
+  const balance = useMemo(() => {
+    if (walletBalance) {
+      return `${(walletBalance / LAMPORTS_PER_SOL).toFixed(6)} SOL`;
+    }
+    return '';
+  }, [walletBalance]);
 
   return <header className={'flex flex-row justify-center transition z-10'}>
     <div className={'flex flex-row items-left justify-between w-full p-2'}>
@@ -24,9 +32,7 @@ const Header = () => {
         <Navigate />
       </div>
       <div className={'flex flex-row gap-[8px] items-center'}>
-        <div className="balance">
-          {walletBalance > 0 && `${(walletBalance / LAMPORTS_PER_SOL).toFixed(6)} SOL`}
-        </div>
+        {balance && <div className="balance">{balance}</div>}
         <WalletMultiButton />
       </div>
     </div>
