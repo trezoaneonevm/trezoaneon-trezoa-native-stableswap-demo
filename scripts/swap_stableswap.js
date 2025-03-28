@@ -96,10 +96,15 @@ async function main(stableSwapPoolAddress = null) {
     []
   )
 
-  // Swap coins at indexes: 0 -> 1, 1 -> 2 and  2 -> 0
+  // Swap coins at indexes: 0 -> 1, 1 -> 2 and  2 -> 0 (3 tokens pool) or 0 -> 1 and 1 -> 0 (2 tokens pool)
   // Quote expected swap outputs (to use when user fills in the desired input amount)
   // Also quote expected swap inputs for the sake of demonstration (to use when user fills in the desired output amount)
-  const swapCoinsAtIndex = [[0, 1], [1, 2], [2, 0]]
+  let swapCoinsAtIndex;
+  if(config.tokens[network.name].length === 2) {
+    swapCoinsAtIndex = [[0, 1], [1, 0]]
+  } else if(config.tokens[network.name].length === 3) {
+    swapCoinsAtIndex = [[0, 1], [1, 2], [2, 0]]
+  }
   await asyncLoop(
     swapCoinsAtIndex,
     async (swapCoinsAtIndex, index) => {

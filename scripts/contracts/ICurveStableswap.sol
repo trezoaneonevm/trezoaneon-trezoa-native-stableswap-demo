@@ -3,6 +3,12 @@ pragma solidity 0.8.28;
 
 interface ICurveStableswap {
 
+  /// @notice Get the current balance of a coin within the
+  /// pool, less the accrued admin fees
+  /// @param i Index value for the coin to query balance of
+  /// @return balance Token balance
+  function balances(uint256 i) external view returns(uint256 balance);
+
   /// @notice Calculate the current input dx given output dy
   /// @dev Index values can be found via the `coins` public getter method
   /// @param i Index value for the coin to send
@@ -19,6 +25,12 @@ interface ICurveStableswap {
   /// @return dy Amount of `j` predicted
   function get_dy(int128 i, int128 j, uint256 dx) external view returns(uint256 dy);
 
+  /// @notice Return the fee for swapping between `i` and `j`
+  /// @param i Index value for the coin to send
+  /// @param j Index value of the coin to recieve
+  /// @return fee Swap fee expressed as an integer with 1e10 precision (i.e. 10000000000 <=> 100% fee)
+  function dynamic_fee(int128 i, int128 j) external view returns(uint256 fee);
+
   /// @notice Calculate addition or reduction in token supply from a deposit or withdrawal
   /// @param amounts Amount of each coin being deposited
   /// @param is_deposit set True for deposits, False for withdrawals
@@ -27,6 +39,15 @@ interface ICurveStableswap {
     uint256[] memory amounts,
     bool is_deposit
   ) external view returns(uint256 mint_amount);
+
+  /// @notice Calculate the amount received when withdrawing a single coin
+  /// @param burn_amount Amount of LP tokens to burn in the withdrawal
+  /// @param i Index value of the coin to withdraw
+  /// @return amount Amount of coin received
+  function calc_withdraw_one_coin(
+    uint256 burn_amount,
+    int128 i
+  ) external view returns(uint256 amount);
 
   /// @notice Deposit coins into the pool
   /// @param amounts List of amounts of coins to deposit

@@ -22,40 +22,37 @@ module.exports = {
       offpeg_fee_multiplier: 3,
       ma_exp_time: 866, // 10 minutes EMA (averaging window for oracles)
       implementation_idx: 0, // index of the implementation to use
-      asset_types: [0, 0, 0], // asset types for pool (see stableswap pool implementation, 0 => standard ERC20 token with no additional features)
-      method_ids: [Buffer.from("00000000", "hex"), Buffer.from("00000000", "hex"), Buffer.from("00000000", "hex")], // array of first four bytes of the Keccak-256 hash of the rate oracle function signature
-      oracles: ["0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000", "0x0000000000000000000000000000000000000000"] // array of rate oracle addresses
     },
     neondevnet: {},
     neonmainnet: {},
   },
   stableswap_factory: {
-    curvestand: "0xC168559b197d54c4627A74020a2d0F488bce8f91",
+    curvestand: "0x34e07484FF8114d222c7fd5165a0f2E6D5bC1d22",
     neondevnet: "",
     neonmainnet: "",
   },
   erc20forspl_factory: {
-    curvestand: "0xfD8FE3Fb9fa6ac38Ef48B42FD2D93816740FaEe2",
+    curvestand: "0xbd90a5d55955d3b6fB23459f86c3988c611CcEf0",
     neondevnet: "",
     neonmainnet: "",
   },
   stableswap_pool: {
-    curvestand: "0x9C4FA9e7C6E445BB0e0DD1F521A690C8E1a32c3D",
+    curvestand: "0x2B64Ee67058E9E20A644e54132Be9236F49a0835",
     neondevnet: "",
     neonmainnet: "",
   },
   token_a: {
-    curvestand: "0x64F16C7b3F738a6d0230Fd30522702b9531F8121",
+    curvestand: "0x22b50737fbA0864631b3CA6cFd5A5318DAc7Aaa4",
     neondevnet: "",
     neonmainnet: "",
   },
   token_b: {
-    curvestand: "0x18a6DF6b7a08c3FD6Ef356C60b1e1f4A6b0D28F6",
+    curvestand: "0x6049Dcc5Ad58E718Ff72A5eE72f58eB32eFb83F9",
     neondevnet: "",
     neonmainnet: "",
   },
   token_c: {
-    curvestand: "0x93024379e26fbDE5383A10C9f86dfbaF081798AC",
+    curvestand: "",
     neondevnet: "",
     neonmainnet: "",
   },

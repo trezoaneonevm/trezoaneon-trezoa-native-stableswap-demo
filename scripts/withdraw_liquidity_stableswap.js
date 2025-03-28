@@ -58,13 +58,14 @@ async function main(stableSwapPoolAddress = null) {
     )
 
     // Withdraw liquidity using the remove_liquidity function
-    let min_amounts =[]
+    const burnAmount = userLPTokenBalanceBefore / BigInt(3)
+    let minAmounts = []
     config.tokens[network.name].forEach(() => {
-      min_amounts.push(0)
+      minAmounts.push(0)
     })
     let tx = await curveStableswapPool.connect(user).remove_liquidity(
-      userLPTokenBalanceBefore / BigInt(3), // burn_amount
-      min_amounts, // min_amounts
+      burnAmount, // burn_amount
+      minAmounts, // min_amounts
       user.address, // recipient
       false // claim_admin_fees
     )

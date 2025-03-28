@@ -2,19 +2,9 @@
 pragma solidity 0.8.28;
 
 interface ICurveStableswapFactory {
-  struct PoolArray {
-    address base_pool;
-    address implementation;
-    address liquidity_gauge;
-    address[] coins;
-    uint256[] decimals;
-    uint256 n_coins;
-    uint8[] asset_types;
-  }
-
   function pool_list(uint pool_index) external view returns(address); // master list of pools
   function pool_count() external view returns(uint256); // actual length of pool_list
-  function get_coins(address)  external view returns(address[] memory); // pool assets
+  function get_coins(address) external view returns(address[] memory); // pool assets
 
   function deploy_plain_pool(
     string memory name,
