@@ -27,32 +27,32 @@ module.exports = {
     neonmainnet: {},
   },
   stableswap_factory: {
-    curvestand: "0x34e07484FF8114d222c7fd5165a0f2E6D5bC1d22",
+    curvestand:  "0x5232254d7521DB1d763DE33cADf1F02a0243fc5D", // "0xC168559b197d54c4627A74020a2d0F488bce8f91",
     neondevnet: "",
     neonmainnet: "",
   },
   erc20forspl_factory: {
-    curvestand: "0xbd90a5d55955d3b6fB23459f86c3988c611CcEf0",
+    curvestand: "0x7bC6bD0AB9d3b65074e6f50FaC716ff5bEdd6aA4", // "0xfD8FE3Fb9fa6ac38Ef48B42FD2D93816740FaEe2",
     neondevnet: "",
     neonmainnet: "",
   },
   stableswap_pool: {
-    curvestand: "0x2B64Ee67058E9E20A644e54132Be9236F49a0835",
+    curvestand:  "0x9b0486060cc1Bd7b3aE839cF93E3c1C64aAbFE05", // "0x9C4FA9e7C6E445BB0e0DD1F521A690C8E1a32c3D",
     neondevnet: "",
     neonmainnet: "",
   },
   token_a: {
-    curvestand: "0x22b50737fbA0864631b3CA6cFd5A5318DAc7Aaa4",
+    curvestand:  "0x71e690EA736B2339fa65e71805c94a0E25D2245c", // "0x64F16C7b3F738a6d0230Fd30522702b9531F8121",
     neondevnet: "",
     neonmainnet: "",
   },
   token_b: {
-    curvestand: "0x6049Dcc5Ad58E718Ff72A5eE72f58eB32eFb83F9",
+    curvestand:  "0x9881F80Ca5Cfc254364C0E798e327970a66f8437", // "0x18a6DF6b7a08c3FD6Ef356C60b1e1f4A6b0D28F6",
     neondevnet: "",
     neonmainnet: "",
   },
   token_c: {
-    curvestand: "",
+    curvestand:  "0xc3A1df5e3E9191E98c59B997941309717C338B80", // "0x93024379e26fbDE5383A10C9f86dfbaF081798AC",
     neondevnet: "",
     neonmainnet: "",
   },

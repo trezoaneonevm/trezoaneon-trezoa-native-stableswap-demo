@@ -4,6 +4,10 @@
   "description": "A set of hardhat scripts to demonstrate interactions with Curve protocol pools deployed on NeonEVM\"",
   "main": "hardhat.config.js",
   "scripts": {
+    "create_stableswap": "npx hardhat run ./create_stableswap_pool.js --network curvestand",
+    "swap_stableswap": "npx hardhat run ./swap_stableswap.js --network curvestand",
+    "provide_liquidity": "npx hardhat run ./provide_liquidity_stableswap.js --network curvestand",
+    "withdraw_liquidity": "npx hardhat run ./withdraw_liquidity_stableswap.js --network curvestand",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "maxpolizzo@gmail.com",
