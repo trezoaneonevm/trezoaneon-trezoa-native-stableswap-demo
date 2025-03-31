@@ -52,9 +52,10 @@ async function main(stableSwapPoolAddress = null) {
     poolCoins,
     async (poolCoins, index, userBalancesAfter) => {
       const erc20ForSPLMintable = erc20ForSPLMintableContractFactory.attach(poolCoins[index])
-      const tx = await erc20ForSPLMintable.connect(deployer).transfer(
+      const additionalLiquidity =  ethers.parseUnits(config.tokens[network.name][index]["additional_liquidity"].toString(), config.tokens[network.name][index]["decimals"])
+      const tx = await erc20ForSPLMintable.connect(deployer).mint(
         user.address,
-        ethers.parseUnits(config.tokens[network.name][index]["additional_liquidity"].toString(), config.tokens[network.name][index]["decimals"])
+        additionalLiquidity
       )
       await tx.wait(1)
       const userBalance = await erc20ForSPLMintable.balanceOf(user.address)
@@ -75,7 +76,7 @@ async function main(stableSwapPoolAddress = null) {
       ((i < userBalancesAfter.length - 2) ? "," : "")
   }
 
-  console.log("\nTransferred" + userBalancesString + " to " + user.address)
+  console.log("\nMinted" + userBalancesString + " to " + user.address)
 
   // Approve pool before providing liquidity
   await asyncLoop(

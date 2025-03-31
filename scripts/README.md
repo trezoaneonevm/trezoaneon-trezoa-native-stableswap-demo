@@ -52,3 +52,10 @@ three different functions: `remove_liquidity`, `remove_liquidity_imbalance` and 
 Make sure to add the address of the _Curve stableswap_ pool to the `stableswap_pool` field in `config.js` 
 before running this script.
 Run with:  `npx hardhat run ./withdraw_liquidity_stableswap.js --network <curvestand or neondevnet>`
+
+- `stableswap_pool_info.js`: this script fetches information from the _Curve stableswap_ factory and  
+_Curve stableswap_ pools: deployed pools **count** and **addresses**, pool's **assets**, **reserves** and 
+**fees**.
+Make sure to add the address of an already deployed [CurveStableSwapFactory](https://github.com/curvefi/curve-core/blob/main/contracts/amm/stableswap/factory/factory_v_100.vy) 
+contract  to the `stableswap_factory` field in `config.js` before running this script.
+Run with:  `npx hardhat run ./stableswap_pool_info.js --network <curvestand or neondevnet>`

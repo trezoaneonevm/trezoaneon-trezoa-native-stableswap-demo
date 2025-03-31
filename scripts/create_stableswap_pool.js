@@ -9,6 +9,10 @@ async function main() {
     throw new Error("Missing stableswap_factory address in config.js file")
   }
 
+  if (config.tokens[network.name].length > 3 || config.tokens[network.name].length < 2) {
+    throw new Error("Invalid tokens list length config.js file, length should be 2 or 3")
+  }
+
   console.log("\n\u{231B}", "\x1b[33m Deploying \x1b[36mERC20ForSPL\x1b[33m tokens and creating a new \x1b[36mCurve stableswap\x1b[33m pool\x1b[0m")
 
   console.log("\nNetwork name: " + network.name)
@@ -23,6 +27,14 @@ async function main() {
   const curveStableswapFactory = await ethers.getContractAt("ICurveStableswapFactory", config.stableswap_factory[network.name])
   const poolsCountBefore = await curveStableswapFactory.pool_count()
 
+  const asset_types = []
+  const method_ids = []
+  const oracles = []
+  config.tokens[network.name].forEach((token) => {
+    asset_types.push(0) // asset type for pool (see stableswap pool implementation, 0 => standard ERC20 token with no additional features)
+    method_ids.push(Buffer.from("00000000", "hex")) // first four bytes of the Keccak-256 hash of the rate oracle function signature
+    oracles.push("0x0000000000000000000000000000000000000000") // rate oracle address
+  })
   let tx = await curveStableswapFactory.deploy_plain_pool(
     config.stableSwapPlainPoolPresets[network.name].name,
     config.stableSwapPlainPoolPresets[network.name].symbol,
@@ -32,9 +44,9 @@ async function main() {
     config.stableSwapPlainPoolPresets[network.name].offpeg_fee_multiplier,
     config.stableSwapPlainPoolPresets[network.name].ma_exp_time,
     config.stableSwapPlainPoolPresets[network.name].implementation_idx,
-    config.stableSwapPlainPoolPresets[network.name].asset_types,
-    config.stableSwapPlainPoolPresets[network.name].method_ids,
-    config.stableSwapPlainPoolPresets[network.name].oracles
+    asset_types,
+    method_ids,
+    oracles
   )
   await tx.wait(1)
 
