@@ -1,6 +1,6 @@
 require('dotenv').config();
 const { ethers, network } = require('hardhat');
-const { Transaction, PublicKey } = require('@solana/web3.js');
+const { Transaction, PublicKey, LAMPORTS_PER_SOL } = require('@solana/web3.js');
 const {
   createAssociatedTokenAccountInstruction,
   getAssociatedTokenAddressSync, createTransferInstruction
@@ -233,6 +233,19 @@ async function transferTokenToMemberWallet(connection, solanaWallet, memberWalle
   }
 }
 
+
+async function transferSolToMemberWallet(connection, memberWallet, amount, delay = 5e3) {
+  const fullAmount = amount * LAMPORTS_PER_SOL;
+  let balance = await connection.getBalance(memberWallet);
+  if (fullAmount > balance) {
+    console.log(`Airdrop: ${memberWallet.toBase58()} => ${amount} SOL`);
+    await connection.requestAirdrop(memberWallet, fullAmount);
+    await asyncTimeout(delay);
+    balance = await connection.getBalance(memberWallet);
+  }
+  console.log(`Wallet balance: ${memberWallet.toBase58()} - ${balance / LAMPORTS_PER_SOL} SOL`);
+}
+
 function writeToFile(fileName, data, distPath = 'artifacts') {
   try {
     const root = process.cwd();
@@ -252,6 +265,7 @@ module.exports = {
   deployERC20ForSPLMintableTokens,
   transferERC20TokenToBankAccount,
   transferTokenToMemberWallet,
+  transferSolToMemberWallet,
   erc20ForSPLToken,
   writeToFile
 };

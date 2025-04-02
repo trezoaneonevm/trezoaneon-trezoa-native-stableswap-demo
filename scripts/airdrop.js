@@ -5,7 +5,8 @@ const { default: bs58 } = require('bs58');
 const {
   transferERC20TokenToBankAccount,
   erc20ForSPLToken,
-  transferTokenToMemberWallet
+  transferTokenToMemberWallet,
+  transferSolToMemberWallet
 } = require('./utils');
 
 async function main() {
@@ -26,12 +27,19 @@ async function main() {
     'token_c'
   ];
 
-  const memberWallet = new PublicKey(`597t2sa4xA5nmpksr4By176PDeCgwjiTfsFCymxq1pyY`);
-
   for (const key of tokenKeys) {
     const token = await erc20ForSPLToken(key);
-    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 100);
-    await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 10);
+    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 10000);
+  }
+
+  const memberWallets = JSON.parse(process.env.TEST_SOLANA_WALLETS);
+  for (const member of memberWallets) {
+    const memberWallet = new PublicKey(member);
+    for (const key of tokenKeys) {
+      const token = await erc20ForSPLToken(key);
+      await transferSolToMemberWallet(connection, memberWallet, 1);
+      await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 10);
+    }
   }
 }
 
