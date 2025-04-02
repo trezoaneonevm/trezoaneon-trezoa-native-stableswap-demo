@@ -1,8 +1,20 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { lazy } from 'react';
 import Layout from '../layout/Layout';
+import ErrorPage from './ErrorPage';
 import './App.css';
-import { SwapPage } from '../swap/SwapPage.tsx';
-import { PoolsPage } from '../pools/PoolsPage.tsx';
+
+export const SwapPage = lazy(() => {
+  return import('../swap/SwapPage').catch(() => ({
+    default: () => <ErrorPage />
+  }));
+});
+
+export const PoolsPage = lazy(() => {
+  return import('../pools/PoolsPage').catch(() => ({
+    default: () => <ErrorPage />
+  }));
+});
 
 function App() {
   return <>

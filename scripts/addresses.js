@@ -1,0 +1,35 @@
+const { run } = require('hardhat');
+const { writeToFile, erc20ForSPLToken } = require('./utils');
+const config = require('./config');
+
+async function main(env = 'curvestand') {
+  await run('compile');
+
+  const result = {};
+  const contracts = {
+    stableSwapFactory: config.stableswap_factory[env],
+    stableSwapPool: config.stableswap_pool[env],
+    erc20ForSPLFactory: config.erc20forspl_factory[env]
+  };
+
+  const tokens = [
+    await erc20ForSPLToken('token_a', env),
+    await erc20ForSPLToken('token_b', env),
+    await erc20ForSPLToken('token_c', env)
+  ];
+
+  result.contracts = contracts;
+  result.tokens = tokens;
+  result.airdrop = tokens.map((token) => token.address_spl);
+
+  const json = JSON.stringify(result, null, 2);
+  writeToFile('addresses.json', json);
+  writeToFile('addresses.ts', `export const addresses = ${json}`);
+  writeToFile('addresses.js', `const addresses = ${json};\n\nmodule.exports = {addresses};`);
+}
+
+main().then(() => process.exit(0))
+  .catch(error => {
+    console.error(error);
+    process.exit(1);
+  });

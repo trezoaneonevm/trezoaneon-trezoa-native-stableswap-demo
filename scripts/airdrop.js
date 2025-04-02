@@ -1,14 +1,38 @@
-const { ethers } = require('hardhat');
-const { airdropNEON } = require('./utils');
 require('dotenv').config();
+const { Connection, PublicKey, Keypair } = require('@solana/web3.js');
+const { ethers, run } = require('hardhat');
+const { default: bs58 } = require('bs58');
+const {
+  transferERC20TokenToBankAccount,
+  erc20ForSPLToken,
+  transferTokenToMemberWallet
+} = require('./utils');
 
 async function main() {
-  const deployer = new ethers.Wallet(process.env.DEPLOYER_PRIVATE_KEY);
-  const admin = new ethers.Wallet(process.env.ADMIN_PRIVATE_KEY);
-  console.log((await ethers.provider.getBalance(deployer.address)));
-  console.log((await ethers.provider.getBalance(admin.address)));
-  await airdropNEON(deployer.address, 500);
-  await airdropNEON(admin.address, 500);
+  await run('compile');
+
+  const solanaUrl = process.env.SOLANA_URL;
+  const connection = new Connection(solanaUrl);
+  const solanaWallet = Keypair.fromSecretKey(bs58.decode(process.env.SOLANA_WALLET));
+
+  const deployer = (await ethers.getSigners())[0];
+  // const admin = (await ethers.getSigners())[1];
+  // await airdropNEON(deployer.address, 500);
+  // await airdropNEON(admin.address, 500);
+
+  const tokenKeys = [
+    'token_a',
+    'token_b',
+    'token_c'
+  ];
+
+  const memberWallet = new PublicKey(`597t2sa4xA5nmpksr4By176PDeCgwjiTfsFCymxq1pyY`);
+
+  for (const key of tokenKeys) {
+    const token = await erc20ForSPLToken(key);
+    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 100);
+    await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 10);
+  }
 }
 
 main().then(() => process.exit(0)).catch((e) => {

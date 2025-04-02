@@ -1,47 +1,36 @@
 import { EstimateScheduledTransaction } from '@neonevm/solana-sign';
-import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { SwapForm } from './components';
 import {
-  approveTokensForSwapTransactionData,
-  approveTokenV1Instruction,
-  pancakeSwapTransactionData,
+  approveTokenTransactionData,
+  approveTokenV2Instruction,
   swapTokensMultipleWithGasFee,
-  transferTokenToNeonTransactionData,
-  transferTokenToSolanaTransactionData
-} from '../api/swap';
-import { CSPLToken, SwapTokenData, TokensListResponse } from '../models';
+  swapTokenTransactionData
+} from '../api';
+import { CSPLToken, SwapTokenData } from '../models';
+import { addresses } from '../data';
 
-export function SwapPage() {
-  const { data: addresses, isFetched } = useQuery<TokensListResponse>({
-    queryKey: [`addresses`],
-    enabled: false,
-    staleTime: Infinity
-  });
+export default function SwapPage() {
 
-  const tokensV1 = useMemo<CSPLToken[]>(() => {
+  const tokens = useMemo<CSPLToken[]>(() => {
     if (addresses) {
-      return addresses.tokensV1;
+      return addresses.tokens;
     }
     return [];
-  }, [addresses, isFetched]);
+  }, [addresses]);
 
-  const v1DataMethod = async (params: SwapTokenData): Promise<EstimateScheduledTransaction[]> => {
-    const claimTransaction = transferTokenToNeonTransactionData(params);
-    const approveSwapTransaction = approveTokensForSwapTransactionData(params);
-    const swapTransaction = pancakeSwapTransactionData(params);
-    const transferSolanaTransaction = await transferTokenToSolanaTransactionData(params);
+  const dataMethod = async (params: SwapTokenData): Promise<EstimateScheduledTransaction[]> => {
+    const approveSwapTransaction = approveTokenTransactionData(params);
+    const swapTransaction = await swapTokenTransactionData(params);
     return [
-      claimTransaction,
       approveSwapTransaction,
-      swapTransaction,
-      transferSolanaTransaction
+      swapTransaction
     ];
   };
 
-  return <div className="mx-auto">
-    <SwapForm tokensList={tokensV1} dataMethod={v1DataMethod}
-              approveMethod={approveTokenV1Instruction}
+  return <div className="mx-auto max-w-[620px]">
+    <SwapForm tokensList={tokens} dataMethod={dataMethod}
+              approveMethod={approveTokenV2Instruction}
               swapMethod={swapTokensMultipleWithGasFee}></SwapForm>
   </div>;
 }

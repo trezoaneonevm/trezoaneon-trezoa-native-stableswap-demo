@@ -9,12 +9,22 @@ import {
   TransactionStatus
 } from '@neonevm/solana-sign';
 import { Connection, PublicKey, TokenAmount, Transaction } from '@solana/web3.js';
-import { JsonRpcProvider } from 'ethers';
+import { Contract, JsonRpcProvider } from 'ethers';
 
 // @ts-ignore
 export interface CSPLToken extends SPLToken {
   chainId?: number;
   logoURI?: string;
+}
+
+export interface TokensList {
+  contracts: {
+    stableSwapFactory: string;
+    stableSwapPool: string;
+    erc20ForSPLFactory: string;
+  };
+  tokens: CSPLToken[];
+  airdrop?: string[];
 }
 
 export interface TokensListResponse {
@@ -48,12 +58,6 @@ export const enum SolanaEnvironment {
   mainnet = 'mainnet'
 }
 
-export interface PancakePair {
-  pair: NeonAddress;
-  a: NeonAddress;
-  b: NeonAddress;
-}
-
 export interface SwapTokenCommonData {
   transactionGas: TransactionGas;
   proxyApi: NeonProxyRpcApi;
@@ -63,8 +67,12 @@ export interface SwapTokenCommonData {
   neonEvmProgram: PublicKey;
   tokenFrom: CSPLToken;
   tokenTo: CSPLToken;
-  pancakeRouter: NeonAddress;
-  pancakePair: PancakePair;
+  stableSwapPool: NeonAddress;
+  stableSwapFactory: NeonAddress;
+  erc20ForSPLFactory: NeonAddress;
+  stableSwapPoolContract: Contract;
+  stableSwapFactoryContract: Contract;
+  poolTokens: NeonAddress[];
   chainId: number;
   amountFrom: number;
   amountTo: number;

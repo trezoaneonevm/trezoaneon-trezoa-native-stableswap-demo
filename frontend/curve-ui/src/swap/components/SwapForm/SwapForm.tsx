@@ -15,21 +15,21 @@ import {
 import { SPLToken } from '@neonevm/token-transfer-core';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Contract } from 'ethers';
 import { Big } from 'big.js';
 import { PROXY_ENV } from '../../../environments';
 import {
   CSPLToken,
   CTokenBalance,
   FormState,
-  PancakePair,
   SwapTokenCommonData,
   SwapTokenData,
   SwapTokensResponse,
-  TokensListResponse,
   TransactionGas
 } from '../../../models';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
-import { estimateScheduledGas, estimateSwapAmount } from '../../../api/swap';
+import { addresses, curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
+import { estimateScheduledGas, estimateStableSwapAmount, getPoolCoins } from '../../../api';
 import { SwapState } from '../SwapState/SwapState';
 import { TokenField } from '../TokenField/TokenField';
 import './SwapForm.css';
@@ -67,10 +67,23 @@ export const SwapForm = (props: Props) => {
     provider
   } = useProxyConnection();
 
-  const { data: addresses, isSuccess } = useQuery<TokensListResponse>({
-    queryKey: [`addresses`],
-    enabled: false,
-    staleTime: Infinity
+  const stableSwapFactoryContract = useMemo(() => {
+    const { stableSwapFactory } = addresses.contracts;
+    return new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
+  }, [provider]);
+
+  const stableSwapPoolContract = useMemo(() => {
+    const { stableSwapPool } = addresses.contracts;
+    return new Contract(stableSwapPool, curveStableSwapPoolAbi, provider);
+  }, [provider]);
+
+  const { data: poolTokens } = useQuery<NeonAddress[]>({
+    queryKey: [`poolTokens`],
+    queryFn: () => {
+      const { stableSwapPool } = addresses.contracts;
+      return getPoolCoins(stableSwapFactoryContract, stableSwapPool);
+    },
+    initialData: []
   });
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -100,24 +113,10 @@ export const SwapForm = (props: Props) => {
     return [tokenFrom, tokenTo];
   }, [formData.from.token, formData.to.token, tokensList, tokensList.length]);
 
-  const pancakePair = useMemo<PancakePair>(() => {
-    if (tokenFromTo.length > 0) {
-      const [tokenFrom, tokenTo] = tokenFromTo;
-      const pair = `${tokenFrom?.symbol}/${tokenTo?.symbol}`.toLowerCase();
-      if (addresses?.swap) {
-        return addresses.swap.pairs[pair];
-      }
-    }
-    return {} as PancakePair;
-  }, [addresses, isSuccess, tokenFromTo]);
-
   const buttonText = useMemo((): string => {
     const { from, to } = formData;
     if (!connected) {
       return `Connect wallet`;
-    }
-    if (!pancakePair?.pair) {
-      return `Unsupported pair`;
     }
     if (from.amount?.length === 0 || to.amount?.length === 0) {
       return `Enter an amount`;
@@ -126,11 +125,11 @@ export const SwapForm = (props: Props) => {
       return `Wait...`;
     }
     return `Swap`;
-  }, [formData, connected, loading, pancakePair]);
+  }, [formData, connected, loading]);
 
   const formDisabled = useMemo<boolean>(() => {
-    return !publicKey || !pancakePair || formValidation || loading || fieldLoading;
-  }, [formValidation, loading, pancakePair, publicKey, fieldLoading]);
+    return !publicKey || formValidation || loading || fieldLoading;
+  }, [formValidation, loading, publicKey, fieldLoading]);
 
   const changeTransactionStates = (state: FormState): void => {
     setTransactionStates(prev => prev.map(st => {
@@ -153,7 +152,7 @@ export const SwapForm = (props: Props) => {
     const [tokenFrom, tokenTo] = tokenFromTo;
     const amountFrom = Number(formData.from.amount);
     const amountTo = Number(formData.to.amount);
-    const pancakeRouter: NeonAddress = addresses?.swap.router!;
+    const { stableSwapFactory, stableSwapPool, erc20ForSPLFactory } = addresses.contracts;
     const params: SwapTokenData = {
       nonce,
       proxyApi,
@@ -165,8 +164,12 @@ export const SwapForm = (props: Props) => {
       tokenTo,
       amountFrom,
       amountTo,
-      pancakePair,
-      pancakeRouter,
+      stableSwapPool,
+      stableSwapFactory,
+      erc20ForSPLFactory,
+      stableSwapPoolContract,
+      stableSwapFactoryContract,
+      poolTokens,
       chainId
     };
     const transactions = await dataMethod(params);
@@ -350,7 +353,7 @@ export const SwapForm = (props: Props) => {
         return prevState;
       });
     }
-  }, [addresses, tokensList]);
+  }, [tokensList]);
 
   useEffect(() => {
     getBalance().catch(log);
@@ -369,10 +372,10 @@ export const SwapForm = (props: Props) => {
 
   useEffect(() => {
     const amountFrom = formData.from.amount;
-    if (pancakePair && amountFrom && Number(amountFrom) > 0) {
+    const [tokenFrom, tokenTo] = tokenFromTo;
+    if (poolTokens?.length > 0 && amountFrom && Number(amountFrom) > 0) {
       setFieldLoading(true);
-      estimateSwapAmount(provider, tokenFromTo, amountFrom, addresses?.swap.router!, pancakePair).then(balance => {
-        const [, tokenTo] = tokenFromTo;
+      estimateStableSwapAmount(stableSwapPoolContract, poolTokens, tokenFrom, tokenTo, amountFrom).then(balance => {
         const amount = new Big(balance.toString()).div(new Big(10).pow(tokenTo.decimals)).toString();
         handleTokenData('to', { token: formData.to.token, amount });
       }).then(() => delay(300)).then(() => {
@@ -381,7 +384,7 @@ export const SwapForm = (props: Props) => {
     } else {
       handleTokenData('to', { token: formData.to.token, amount: '' });
     }
-  }, [formData.from.amount, tokenFromTo, provider, pancakePair]);
+  }, [formData.from.amount, tokenFromTo, provider, poolTokens]);
 
   return (
     <>

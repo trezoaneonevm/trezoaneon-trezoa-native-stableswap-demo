@@ -8,13 +8,17 @@
     "swap_stableswap": "npx hardhat run ./swap_stableswap.js --network curvestand",
     "provide_liquidity": "npx hardhat run ./provide_liquidity_stableswap.js --network curvestand",
     "withdraw_liquidity": "npx hardhat run ./withdraw_liquidity_stableswap.js --network curvestand",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "addresses": "npx hardhat run ./addresses.js --network curvestand",
+    "airdrop": "npx hardhat run ./airdrop.js --network curvestand"
   },
   "author": "maxpolizzo@gmail.com",
   "license": "MIT",
   "dependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@openzeppelin/contracts": "^5.2.0",
+    "@solana/spl-token": "0.4.9",
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0",
     "dotenv": "^16.4.7",
     "hardhat": "^2.22.19"
   }

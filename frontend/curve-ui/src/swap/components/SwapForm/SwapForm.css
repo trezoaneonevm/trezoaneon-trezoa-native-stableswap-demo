@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 .form-group {
-  @apply p-6 bg-[#161B26] rounded-lg mb-[20px] min-w-[580px];
+  @apply p-6 bg-[#161B26] rounded-lg mb-[20px] min-w-[620px];
 
   &:last-of-type {
     @apply mb-0;
