@@ -130,7 +130,7 @@ async function sendSolanaTransaction(connection, transaction, signers, confirm =
     const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
     await connection.confirmTransaction({ blockhash, lastValidBlockHeight, signature });
   }
-  console.log(`https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_RPC_NODE}`);
+  console.log(`https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_URL}`);
   return signature;
 }
 

@@ -28,7 +28,8 @@ export default function SwapPage() {
     ];
   };
 
-  return <div className="mx-auto max-w-[620px]">
+  return <div className="mx-auto my-auto max-w-[620px]">
+    <h3 className='mb-[20px]'>Curve swap</h3>
     <SwapForm tokensList={tokens} dataMethod={dataMethod}
               approveMethod={approveTokenV2Instruction}
               swapMethod={swapTokensMultipleWithGasFee}></SwapForm>

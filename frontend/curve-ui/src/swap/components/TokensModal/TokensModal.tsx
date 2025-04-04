@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Transaction } from '@solana/web3.js';
 import ReactModal from 'react-modal';
 import bs58 from 'bs58';
-import { tokenAirdropTransaction } from '../../../api/tokens';
+import { tokenAirdropTransaction } from '../../../api';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { PROXY_ENV } from '../../../environments';
 import { CSPLToken, CTokenBalance } from '../../../models';

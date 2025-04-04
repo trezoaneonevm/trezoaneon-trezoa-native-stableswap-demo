@@ -1,0 +1,7 @@
+.coin-icons {
+  @apply flex flex-row items-center ml-[10px];
+}
+
+.coin-icon {
+  @apply relative ml-[-10px];
+}

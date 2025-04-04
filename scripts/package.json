@@ -8,6 +8,7 @@
     "swap_stableswap": "npx hardhat run ./swap_stableswap.js --network curvestand",
     "provide_liquidity": "npx hardhat run ./provide_liquidity_stableswap.js --network curvestand",
     "withdraw_liquidity": "npx hardhat run ./withdraw_liquidity_stableswap.js --network curvestand",
+    "pool_info": "npx hardhat run ./stableswap_pool_info.js --network curvestand",
     "addresses": "npx hardhat run ./addresses.js --network curvestand",
     "airdrop": "npx hardhat run ./airdrop.js --network curvestand"
   },

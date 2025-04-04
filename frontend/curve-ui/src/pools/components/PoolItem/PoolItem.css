@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+.pool-item {
+  @apply flex flex-row items-center gap-[10px] bg-[#161B26] px-[10px] py-[5px] cursor-pointer transition-colors;
+  &:hover {
+    @apply bg-[#0C111D];
+  }
+}
+
+.pool-title {
+  @apply flex flex-row gap-[4px] items-center text-[16px];
+  .code {
+    @apply flex flex-row gap-[2px] text-[12px] font-mono px-[3px] rounded hover:bg-[#512da8aa]  active:bg-[#512da8ff] cursor-copy;
+  }
+}
+
+.pool-symbol {
+  @apply text-[13px] text-[#ccc];
+}
+
+.pool-loading {
+  @apply min-h-[55px] bg-[#aaaaaa33] animate-pulse rounded;
+}
+
+.pool-amounts {
+  @apply flex flex-col gap-[1px] items-end text-[11px];
+}

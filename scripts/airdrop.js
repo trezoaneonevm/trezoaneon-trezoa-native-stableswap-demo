@@ -15,6 +15,7 @@ async function main() {
   const solanaUrl = process.env.SOLANA_URL;
   const connection = new Connection(solanaUrl);
   const solanaWallet = Keypair.fromSecretKey(bs58.decode(process.env.SOLANA_WALLET));
+  await transferSolToMemberWallet(connection, solanaWallet.publicKey, 1);
 
   const deployer = (await ethers.getSigners())[0];
   // const admin = (await ethers.getSigners())[1];

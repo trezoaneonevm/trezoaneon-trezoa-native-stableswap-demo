@@ -27,6 +27,20 @@ export interface TokensList {
   airdrop?: string[];
 }
 
+export interface PoolInfo {
+  name: string;
+  symbol: string;
+  decimals: number;
+  version: string;
+}
+
+export interface PoolTokensResponse {
+  pool: PoolInfo;
+  coins: NeonAddress[];
+  balances: number[];
+  fees: number[];
+}
+
 export interface TokensListResponse {
   swap: {
     neonTokenTransfer: string;
