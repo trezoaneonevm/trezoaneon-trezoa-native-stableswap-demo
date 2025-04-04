@@ -14,11 +14,11 @@ ReactModal.setAppElement('#root');
 interface Props {
   openModal: boolean;
   tokensList: CTokenBalance[];
-  excludedToken: string;
+  excludedTokens: string[];
 
   closeModal(t?: any): void;
 
-  updateTokenBalance(token: CSPLToken): Promise<void>;
+  updateTokenBalance?(token: CSPLToken): Promise<void>;
 }
 
 export const EXCLUDED_TOKENS = [`So11111111111111111111111111111111111111112`];
@@ -28,7 +28,7 @@ export const AMOUNT_SOL_AIRDROP = 0.5;
 export const AMOUNT_SOL_REQUEST = 0.1;
 
 export function TokensModal(props: Props) {
-  const { openModal, closeModal, tokensList, excludedToken, updateTokenBalance } = props;
+  const { openModal, closeModal, tokensList, excludedTokens, updateTokenBalance } = props;
   const { solanaUser, sendTransaction } = useProxyConnection();
 
   const tokenSelect = (token: CTokenBalance): void => {
@@ -45,7 +45,9 @@ export function TokensModal(props: Props) {
     if (transaction) {
       const recoveredTransaction = Transaction.from(bs58.decode(transaction));
       await sendTransaction(recoveredTransaction);
-      await updateTokenBalance(token);
+      if (updateTokenBalance) {
+        await updateTokenBalance(token);
+      }
     }
     return { transaction, message, payload };
   };
@@ -55,8 +57,8 @@ export function TokensModal(props: Props) {
   };
 
   const tokens = useMemo<CTokenBalance[]>(() => {
-    return tokensList.filter(t => t.token.symbol !== excludedToken);
-  }, [tokensList, excludedToken]);
+    return tokensList.filter(t => !excludedTokens.includes(t.token.address) && !excludedTokens.includes(t.token.symbol));
+  }, [tokensList, excludedTokens]);
 
   return <>
     <ReactModal isOpen={openModal} onRequestClose={handleCloseModal}
@@ -74,6 +76,7 @@ export function TokensModal(props: Props) {
           {tokens.map(((token, key) =>
             <TokenItem token={token} tokenSelect={tokenSelect} tokenAirdrop={tokenAirdrop}
                        key={key} />))}
+          {tokens.length === 0 && <div className={'flex flex-row justify-center items-center'}>No tokens for select</div>}
         </div>
       </div>
     </ReactModal>

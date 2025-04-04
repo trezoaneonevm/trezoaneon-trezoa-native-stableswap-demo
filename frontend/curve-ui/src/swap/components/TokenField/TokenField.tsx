@@ -109,7 +109,7 @@ export const TokenField = (props: Props) => {
                        intlConfig={{ locale: 'en-UA' }} />
         </div>
       </div>
-      <TokensModal excludedToken={excludedToken} tokensList={tokensList} openModal={openModal}
+      <TokensModal excludedTokens={[excludedToken]} tokensList={tokensList} openModal={openModal}
                    closeModal={handleCloseModal} updateTokenBalance={updateTokenBalance} />
     </>
   );

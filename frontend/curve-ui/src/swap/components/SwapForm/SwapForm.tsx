@@ -1,6 +1,5 @@
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { getAssociatedTokenAddressSync } from '@solana/spl-token';
-import { Connection, PublicKey, TokenAmount, TransactionInstruction } from '@solana/web3.js';
+import { Connection, PublicKey, TransactionInstruction } from '@solana/web3.js';
 import {
   delay,
   EstimateScheduledTransaction,
@@ -9,7 +8,6 @@ import {
   NeonAddress,
   PreparatorySolanaTransaction,
   prepareSolanaInstruction,
-  ScheduledTransactionStatus,
   SolanaNeonAccount
 } from '@neonevm/solana-sign';
 import { SPLToken } from '@neonevm/token-transfer-core';
@@ -30,6 +28,7 @@ import {
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { addresses, curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
 import { estimateScheduledGas, estimateStableSwapAmount, getPoolCoins } from '../../../api';
+import { getTokenBalance } from '../../../utils';
 import { SwapState } from '../SwapState/SwapState';
 import { TokenField } from '../TokenField/TokenField';
 import './SwapForm.css';
@@ -191,11 +190,6 @@ export const SwapForm = (props: Props) => {
     return method({ ...params, transactionGas });
   };
 
-  const cancelTransaction = async (_: ScheduledTransactionStatus) => {
-    const { result } = await proxyApi.getPendingTransactions(solanaUser.publicKey);
-    log(result);
-  };
-
   const executeTransactionState = async (state: FormState): Promise<void> => {
     try {
       setLoading(true);
@@ -309,25 +303,11 @@ export const SwapForm = (props: Props) => {
     });
   };
 
-  const getTokenBalance = async (token: CSPLToken): Promise<TokenAmount | undefined> => {
-    if (publicKey) {
-      try {
-        const tokenMint = new PublicKey(token.address_spl);
-        const tokenAddress = getAssociatedTokenAddressSync(tokenMint, publicKey);
-        const { value: balance } = await connection.getTokenAccountBalance(tokenAddress);
-        return balance;
-      } catch (e: any) {
-        log(e?.message);
-      }
-    }
-    return undefined;
-  };
-
   const getBalance = async (): Promise<void> => {
     const tokens: CTokenBalance[] = [];
     for (const token of tokensList) {
       const cTokenBalance: CTokenBalance = { token, balance: undefined };
-      cTokenBalance.balance = await getTokenBalance(token);
+      cTokenBalance.balance = await getTokenBalance(connection, publicKey!, token);
       tokens.push(cTokenBalance);
     }
     setTokenBalanceList(() => tokens);
@@ -338,7 +318,7 @@ export const SwapForm = (props: Props) => {
     setBalanceLoading(true);
     if (id > -1) {
       const cTokenBalance = tokenBalanceList[id];
-      cTokenBalance.balance = await getTokenBalance(token);
+      cTokenBalance.balance = await getTokenBalance(connection, publicKey!, token);
     }
     setTokenBalanceList(() => tokenBalanceList);
     setBalanceLoading(false);
@@ -420,8 +400,7 @@ export const SwapForm = (props: Props) => {
           {transactionStates.map((state, key) => {
             return <SwapState key={key} formState={state} loading={loading}
                               executeState={executeTransactionState}
-                              setLoading={setLoading}
-                              transactionCancel={cancelTransaction} />;
+                              setLoading={setLoading} />;
           })}
         </div>
       </div>}

@@ -7,7 +7,7 @@ import {
   TransactionStateResponse
 } from '../models';
 import { AIRDROP_URL } from '../environments';
-import { get, post } from '../utils/rest';
+import { get, post } from '../utils';
 
 const apiUrl = `${AIRDROP_URL}/api/v1`;
 

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SolanaWalletProvider } from './wallet/WalletProvider';
 import App from './app/App';
 import './styles/index.css';
+import './styles/forms.css';
 
 const queryClient = new QueryClient({
   defaultOptions: {

@@ -22,6 +22,13 @@
   }
 }
 
+.button-remove {
+  @apply flex flex-row justify-center items-center p-[4px] rounded-[8px] cursor-pointer mr-[-2px] relative min-w-[32px];
+  &:hover {
+    background: linear-gradient(135deg, #FD371F 0%, #F49062 100%);
+  }
+}
+
 .notification {
   @apply flex flex-row items-start p-[12px] rounded-[8px] gap-[10px] text-left cursor-pointer;
   background: linear-gradient(45deg, #42307D 0%, #7F56D9 100%);

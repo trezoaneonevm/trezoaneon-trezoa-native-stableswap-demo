@@ -11,10 +11,10 @@ import {
   SolanaNeonAccount
 } from '@neonevm/solana-sign';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { JsonRpcProvider } from 'ethers';
+import { formatUnits, JsonRpcProvider } from 'ethers';
 import { NEON_CORE_API_RPC_URL, PROXY_ENV, SOLANA_URL } from '../environments';
-import { simulateTransaction } from '../utils/solana';
-import { getTokensList } from '../api/tokens';
+import { simulateTransaction } from '../utils';
+import { getTokensList } from '../api';
 import { TokensListResponse } from '../models';
 
 export interface ProxyConnectionContextData {
@@ -57,6 +57,28 @@ export const ProxyConnectionProvider = ({ children }: any) => {
     queryFn: () => getProxyState(`${NEON_CORE_API_RPC_URL}/sol`)
   });
 
+  const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
+    if (connected && publicKey && proxyState) {
+      return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
+    }
+    return null;
+  }, [connected, publicKey, proxyState]);
+
+
+  const {} = useQuery({
+    queryKey: [`neonWalletBalance`, solanaUser?.neonWallet],
+    queryFn: async ({ queryKey }): Promise<bigint> => {
+      const [_, neonAddress] = queryKey;
+      const balance = await proxyState?.provider.getBalance(neonAddress!);
+      if (balance) {
+        console.log(`${neonAddress}: ${formatUnits(balance.toString())} SOL`);
+        return balance;
+      }
+      return 0n;
+    },
+    enabled: !!solanaUser
+  });
+
   const sendTransaction = async (transaction: Transaction, commitment: Commitment = 'confirmed', options?: SendOptions): Promise<string | undefined> => {
     if (signTransaction) {
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash(commitment);
@@ -82,13 +104,6 @@ export const ProxyConnectionProvider = ({ children }: any) => {
       return signature;
     }
   };
-
-  const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
-    if (connected && publicKey && proxyState) {
-      return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
-    }
-    return null;
-  }, [connected, publicKey, proxyState]);
 
   useEffect(() => {
     if (publicKey) {

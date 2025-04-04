@@ -1,3 +1,5 @@
+export * from './pool.ts';
+
 import { SPLToken } from '@neonevm/token-transfer-core';
 import {
   NeonAddress,
@@ -27,19 +29,6 @@ export interface TokensList {
   airdrop?: string[];
 }
 
-export interface PoolInfo {
-  name: string;
-  symbol: string;
-  decimals: number;
-  version: string;
-}
-
-export interface PoolTokensResponse {
-  pool: PoolInfo;
-  coins: NeonAddress[];
-  balances: number[];
-  fees: number[];
-}
 
 export interface TokensListResponse {
   swap: {
@@ -108,8 +97,8 @@ export interface UITab {
 }
 
 export interface SwapTokensResponse {
-  scheduledTransaction: Transaction,
-  transactions: ScheduledTransaction[]
+  scheduledTransaction: Transaction;
+  transactions: ScheduledTransaction[];
 }
 
 export interface TransactionGas {

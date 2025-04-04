@@ -8,6 +8,7 @@ import {
   SendOptions,
   Signer,
   SimulatedTransactionResponse,
+  TokenAmount,
   Transaction
 } from '@solana/web3.js';
 import {
@@ -25,6 +26,20 @@ import {
 } from '@solana/spl-token';
 import { hexlify, parseUnits, zeroPadValue } from 'ethers';
 import { CSPLToken } from '../models';
+
+export async function getTokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken): Promise<TokenAmount | undefined> {
+  if (publicKey) {
+    try {
+      const tokenMint = new PublicKey(token.address_spl);
+      const tokenAddress = getAssociatedTokenAddressSync(tokenMint, publicKey);
+      const { value: balance } = await connection.getTokenAccountBalance(tokenAddress);
+      return balance;
+    } catch (e: any) {
+      log(e?.message);
+    }
+  }
+  return undefined;
+}
 
 export async function solanaAirdrop(connection: Connection, publicKey: PublicKey, lamports: number, commitment: Commitment = 'finalized'): Promise<number> {
   let balance = await connection.getBalance(publicKey);

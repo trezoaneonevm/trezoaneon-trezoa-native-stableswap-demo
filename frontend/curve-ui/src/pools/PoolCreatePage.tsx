@@ -1,7 +1,25 @@
+import { EstimateScheduledTransaction } from '@neonevm/solana-sign';
+import { useMemo } from 'react';
+import { Contract } from 'ethers';
 import { PoolForm } from './components/PoolForm/PoolForm';
+import { StableSwapPoolFormData } from '../models';
+import { addresses, curveStableSwapFactoryAbi } from '../data';
+import { useProxyConnection } from '../wallet/ProxyConnection';
+import { createPoolMultipleWithGasFee, createStableSwapPoolData } from '../api';
 
 export default function PoolCreatePage() {
+  const { provider, solanaUser } = useProxyConnection();
+
+  const stableSwapFactoryContract = useMemo(() => {
+    const { stableSwapFactory } = addresses.contracts;
+    return new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
+  }, [addresses, provider]);
+
+  const handleFormSubmit = async (data: StableSwapPoolFormData): Promise<EstimateScheduledTransaction[]> => {
+    const createData = createStableSwapPoolData(stableSwapFactoryContract, solanaUser.neonWallet, data);
+    return [createData];
+  };
   return <div className="flex flex-row flex-grow items-center justify-center">
-    <PoolForm></PoolForm>
+    <PoolForm dataMethod={handleFormSubmit} createMethod={createPoolMultipleWithGasFee}></PoolForm>
   </div>;
 }

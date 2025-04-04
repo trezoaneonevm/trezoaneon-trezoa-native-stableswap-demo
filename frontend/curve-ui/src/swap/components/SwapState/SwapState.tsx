@@ -41,7 +41,6 @@ interface Props {
   loading: boolean,
   setLoading: (size: boolean) => void,
   executeState: (state: FormState) => Promise<void>
-  transactionCancel: (state: ScheduledTransactionStatus) => Promise<void>
 }
 
 export function SwapState(props: Props) {
@@ -50,9 +49,7 @@ export function SwapState(props: Props) {
     loading,
     executeState,
     setLoading,
-    transactionCancel
   } = props;
-  const show = false;
 
   const canRestart = useMemo(() => {
     return !loading && ['Empty', 'Failed', 'Skipped', 'Empty'].includes(formState.status);
@@ -67,12 +64,6 @@ export function SwapState(props: Props) {
     const solana = `https://explorer.solana.com/tx/${formState.signature}?cluster=custom&customUrl=${SOLANA_URL}`;
     return PROXY_ENV === 'devnet' ? solscan : solana;
   }, [formState.signature]);
-
-  const handleCancel = async (trx: ScheduledTransactionStatus): Promise<void> => {
-    if (!loading) {
-      await transactionCancel(trx);
-    }
-  };
 
   const handleStart = async (): Promise<void> => {
     if (!loading) {
@@ -123,8 +114,6 @@ export function SwapState(props: Props) {
                   : <span>{trx.transactionHash}</span>}
               </div>
               <div className="transaction-item">
-                {show && trx.status === 'NotStarted' &&
-                  <button onClick={() => handleCancel(trx)}>x</button>}
                 <div>{trx.status}</div>
               </div>
             </div>;

@@ -2,36 +2,36 @@ import { TokensList } from '../models';
 
 export const addresses: TokensList = {
   'contracts': {
-    'stableSwapFactory': '0xFc607E9691063569682B4b259FD013a6bB0D86BC',
-    'stableSwapPool': '0x496d7ecf6179CE4742f343243A1DDF429f2FaF30',
-    'erc20ForSPLFactory': '0xb3063156342af198FcB66E519d4025D363f3C0Ab'
+    'stableSwapFactory': '0xe7a3cF9DE2F37a442fafBb86d9e5a692996b3709',
+    'stableSwapPool': '0x77572Cb3A5dE84954C49B4dc184ae1Bd7143F7aE',
+    'erc20ForSPLFactory': '0x13aEE44286FBce3e6aa9aE14EFbAfE6cb196Cf53'
   },
   'tokens': [
     {
-      'address': '0xf06F9269CcD6e9fe8E2338B4b4BF1Ef7886A5Cf3',
-      'address_spl': 'GKQqpLgVF9CbjYD72LHEfypJkpyWemRN41o8DdpKzDSN',
+      'address': '0xF27C586601024e7cdE197412E309cB6edb3BE0B1',
+      'address_spl': '8nPkJdVtbspABTR3vUFrv7mQb4dpDJDoZBhA1RTPoQy9',
       'name': 'Token A',
       'symbol': 'A',
       'decimals': 9
     },
     {
-      'address': '0xeb9092bc7521a2f9a6644b426334825d390ad97f',
-      'address_spl': '95GKNPxzHpZ3HwGMu8tHxE9pdEen3w1Ev66gFXKYGdU7',
+      'address': '0xD91D11ea097166B18A60a766e9bA75532E590461',
+      'address_spl': 'HwqZbfF7E4isJCfsJCYabsdg8xz943RQcsBDhaEfeeYJ',
       'name': 'Token B',
       'symbol': 'B',
       'decimals': 6
     },
     {
-      'address': '0x6fEddBa08ec5c86A6Ad252129fB584ea60C1F225',
-      'address_spl': 'AmKtLQ6k1ZohESaTkadXrcYRnVrPm74YRmrVKyyn316r',
+      'address': '0x3C8d4603dB0cdA4d105781A79eda57BA531623C5',
+      'address_spl': '7DxqDcwwgvwdmnKCc71MrdjVcb3WDc3UtFXpL9U6FRLn',
       'name': 'Token C',
       'symbol': 'C',
       'decimals': 3
     }
   ],
   'airdrop': [
-    'GKQqpLgVF9CbjYD72LHEfypJkpyWemRN41o8DdpKzDSN',
-    '95GKNPxzHpZ3HwGMu8tHxE9pdEen3w1Ev66gFXKYGdU7',
-    'AmKtLQ6k1ZohESaTkadXrcYRnVrPm74YRmrVKyyn316r'
+    '8nPkJdVtbspABTR3vUFrv7mQb4dpDJDoZBhA1RTPoQy9',
+    'HwqZbfF7E4isJCfsJCYabsdg8xz943RQcsBDhaEfeeYJ',
+    '7DxqDcwwgvwdmnKCc71MrdjVcb3WDc3UtFXpL9U6FRLn'
   ]
 };
