@@ -83,10 +83,10 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     initialData: []
   });
 
-  const isValid = useMemo<boolean>(() => {
+  const isValidForm = useMemo<boolean>(() => {
     const { name, symbol, tokens, amplification, fee } = formData;
-    return name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0;
-  }, [formData]);
+    return name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0 || loading;
+  }, [formData, loading]);
 
   const addToken = () => {
     const token = tokensList.find(t => !formData.tokens.includes(t.address));
@@ -310,8 +310,7 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     {error.length > 0 && <div className="form-error">{error}</div>}
     <div className="form-group">
       <div className="form-field">
-        <button className="form-button" disabled={isValid} onClick={handleSubmit}>Create Pool
-        </button>
+        <button className="form-button" disabled={isValidForm} onClick={handleSubmit}>Create Pool</button>
       </div>
     </div>
   </div>;
