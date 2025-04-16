@@ -30,7 +30,7 @@ async function main() {
 
   for (const key of tokenKeys) {
     const token = await erc20ForSPLToken(key);
-    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 10000);
+    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 100000);
   }
 
   const memberWallets = JSON.parse(process.env.TEST_SOLANA_WALLETS);
@@ -39,7 +39,7 @@ async function main() {
     for (const key of tokenKeys) {
       const token = await erc20ForSPLToken(key);
       await transferSolToMemberWallet(connection, memberWallet, 1);
-      await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 10);
+      await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 1000);
     }
   }
 }

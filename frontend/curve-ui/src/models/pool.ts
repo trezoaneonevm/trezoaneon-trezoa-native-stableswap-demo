@@ -1,6 +1,6 @@
 import { NeonAddress, SolanaNeonAccount } from '@neonevm/solana-sign';
 import { PublicKey } from '@solana/web3.js';
-import { TransactionGas } from './index.ts';
+import { CSPLToken, TransactionGas } from './index.ts';
 
 export interface PoolInfo {
   name: string;
@@ -14,6 +14,12 @@ export interface PoolTokensResponse {
   coins: NeonAddress[];
   balances: number[];
   fees: number[];
+}
+
+export interface PoolTokenFeeInfo {
+  token: CSPLToken;
+  balance: string;
+  fee: string;
 }
 
 export interface StableSwapPoolFormData {
@@ -33,4 +39,8 @@ export interface CreatePoolParams {
   nonce: number;
   chainId: number;
   transactionGas?: TransactionGas;
+}
+
+export interface PoolDepositFormData {
+  tokens: { token: NeonAddress; amount: string; }[];
 }

@@ -42,6 +42,7 @@
 
   &:hover {
     background: linear-gradient(91.79deg, #BA3CD9 59.46%, #F77137 101.11%);
+    @apply text-[#fff];
   }
 
   &[disabled] {

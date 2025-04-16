@@ -10,7 +10,7 @@ export default function PoolsPage() {
   const { provider } = useProxyConnection();
 
   const { data: poolsList, isFetching } = useQuery({
-    queryKey: [`poolsList`],
+    queryKey: [`pools`],
     queryFn: () => {
       const { stableSwapFactory } = addresses.contracts;
       return getPoolList(provider, stableSwapFactory);

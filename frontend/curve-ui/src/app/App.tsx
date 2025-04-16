@@ -2,6 +2,9 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { lazy } from 'react';
 import Layout from '../layout/Layout';
 import ErrorPage from './ErrorPage';
+import { PoolDepositForm } from '../pools/components/PoolDepositForm/PoolDepositForm.tsx';
+import { PoolWithdrawForm } from '../pools/components/PoolWithdrawForm/PoolWithdrawForm.tsx';
+import { PoolSwapForm } from '../pools/components/PoolSwapForm/PoolSwapForm.tsx';
 import './App.css';
 
 export const SwapPage = lazy(() => {
@@ -36,8 +39,13 @@ function App() {
           <Route path={`/swap`} element={<SwapPage />} />
           <Route path={`/pools`} element={<PoolsPage />} />
           <Route path={`/pools/create`} element={<PoolCreatePage />} />
-          <Route path={`/pools/:poolAddress`} element={<PoolPage />} />
-          <Route path={`/`} element={<Navigate to={`/swap`} />} />
+          <Route path={`/pools/:poolAddress`} element={<PoolPage/>}>
+            <Route path={`deposit`} element={<PoolDepositForm />} />
+            <Route path={`withdraw`} element={<PoolWithdrawForm />} />
+            <Route path={`swap`} element={<PoolSwapForm />} />
+            <Route path={``} element={<Navigate to={`deposit`} replace={true} />} />
+          </Route>
+          <Route path={`/`} element={<Navigate to={`/swap`} replace={true} />} />
         </Routes>
       </Layout>
     </BrowserRouter>

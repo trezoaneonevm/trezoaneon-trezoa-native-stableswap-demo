@@ -1,89 +1,87 @@
 import { NeonAddress } from '@neonevm/solana-sign';
-import { MouseEvent, useMemo, useState } from 'react';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { useQuery } from '@tanstack/react-query';
+import { PublicKey, TokenAmount } from '@solana/web3.js';
+import { useMemo } from 'react';
+import AmountInput from 'react-currency-input-field';
 import { formatUnits } from 'ethers';
-import { TokensModal } from '../../../swap/components';
-import { tokenIcons } from '../../../data';
-import { CSPLToken, CTokenBalance } from '../../../models';
+import { addresses, tokenIcons } from '../../../data';
+import { getTokenBalance } from '../../../utils';
+import { CSPLToken } from '../../../models';
 import './PoolTokenField.css';
 
 type Props = {
-  index: number;
+  value: string;
   tokenAddress: NeonAddress;
-  tokenAddresses: NeonAddress[];
-  tokensList: CTokenBalance[];
-  tokenSelect(index: number, token: CSPLToken): void;
-  tokenDelete(index: number): void;
+  disabled?: boolean;
+  loading?: boolean;
+  setValue(token: NeonAddress, value: string): void;
 };
 
 export const PoolTokenField = (props: Props) => {
-  const { index, tokenAddress, tokenAddresses, tokensList, tokenSelect, tokenDelete } = props;
-  const [openModal, setOpenModal] = useState(false);
+  const { value, tokenAddress, setValue, disabled = false, loading } = props;
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
 
-  const token = useMemo<CSPLToken | undefined>(() => {
-    const id = tokensList.findIndex(i => i.token.address === tokenAddress);
+  const token = useMemo(() => {
+    const { tokens } = addresses;
+    const id = tokens.findIndex(i => i.address === tokenAddress);
     if (id > -1) {
-      return tokensList[id].token;
+      return tokens[id];
     }
-    return undefined;
-  }, [tokensList, tokenAddress]);
+  }, [tokenAddress]);
+
+  const { data: solanaBalance } = useQuery<TokenAmount | undefined>({
+    queryKey: [`balance.${tokenAddress}`, publicKey, token],
+    queryFn: async ({ queryKey }) => {
+      const [_, publicKey, token] = queryKey;
+      return getTokenBalance(connection, publicKey as PublicKey, token as CSPLToken);
+    },
+    enabled: !!publicKey && !!token
+  });
 
   const tokenIcon = useMemo(() => {
-    const symbol = token?.symbol.toLowerCase();
+    const symbol = token?.symbol?.toLowerCase();
     const icon = symbol && Object.prototype.hasOwnProperty.call(tokenIcons, symbol!) ? tokenIcons[symbol] : 'token.svg';
     return `/tokens/${icon}`;
   }, [token]);
 
-  const tokenName = useMemo(() => {
-    return token?.name;
-  }, [token]);
-
   const tokenBalance = useMemo(() => {
-    const id = tokensList.findIndex(i => i.token.address === tokenAddress);
-    if (id > -1) {
-      if (tokensList[id].balance) {
-        const { amount, decimals } = tokensList[id].balance;
-        return formatUnits(amount, decimals);
-      }
+    if (solanaBalance) {
+      return `Available: ${formatUnits(solanaBalance.amount, solanaBalance.decimals)} ${token?.symbol}`;
     }
-    return '';
-  }, [tokensList, tokenAddress]);
+    return `Available: 0.0 ${token?.symbol}`;
+  }, [token, solanaBalance]);
 
-  const handleOpenModal = (): void => {
-    setOpenModal(true);
-  };
-
-  const handleTokenDelete = (e: MouseEvent): void => {
-    e.stopPropagation();
-    tokenDelete(index);
-  };
-
-  const handleCloseModal = (token?: CTokenBalance): void => {
-    setOpenModal(false);
-    if (token) {
-      tokenSelect(index, token.token);
+  const handleInput = (amount: string | undefined): void => {
+    if (setValue) {
+      const b = Number(amount);
+      const a = b < 0 ? '0' : b > solanaBalance?.uiAmount! ? solanaBalance?.uiAmountString : amount;
+      const c = a ? a : '';
+      setValue(tokenAddress, c);
     }
   };
 
-  return (
-    <>
-      <div className="pool-token-field">
-        <button type="button" className="pool-token-button" onClick={handleOpenModal}>
-          <div className="flex flex-row items-center gap-[8px]">
-            <div className="token-icon">
-              <img src={tokenIcon} width="36px" height="36px" alt="" />
-            </div>
-            <span className="token-name whitespace-nowrap">{tokenName}</span>
-          </div>
-          <div className="flex flex-row items-center gap-[8px]">
-            <span className={'text-right'}>{tokenBalance}</span>
-            <a className={'button-remove'} onClick={handleTokenDelete}>
-              <img src="/assets/icons/delete.svg" alt="Delete" />
-            </a>
-          </div>
-        </button>
+  return <label className="token-field">
+    <div className="token-field-item icon">
+      <div className={'flex flex-row gap-[6px] items-center'}>
+        <div className="token-icon">
+          <img src={tokenIcon} width="36px" height="36px" alt="" />
+        </div>
+        <div className={'flex flex-col gap-2 whitespace-nowrap'}>
+          <span className="token-name">{token?.name}</span>
+          <span className="token-symbol">{tokenBalance}</span>
+        </div>
       </div>
-      <TokensModal excludedTokens={tokenAddresses} tokensList={tokensList} openModal={openModal}
-                   closeModal={handleCloseModal} />
-    </>
-  );
+    </div>
+    <div className="token-field-item amount w-full relative">
+      {loading && <div className="absolute right-[-18px] top-[9px] animate-spin">
+        <img src="/assets/icons/loading.svg" width="15px" height="15px" alt="" />
+      </div>}
+      <AmountInput decimalsLimit={token?.decimals} onValueChange={handleInput}
+                   value={value} placeholder="0.00" disabled={disabled}
+                   className={`transition-all ${loading ? 'opacity-75' : ''}`}
+                   intlConfig={{ locale: 'en-UA' }} />
+    </div>
+  </label>;
 };

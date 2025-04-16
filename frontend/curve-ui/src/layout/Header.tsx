@@ -1,10 +1,10 @@
+import { useMemo } from 'react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useQuery } from '@tanstack/react-query';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { Navigate } from './Navigate';
 import './layout.css';
-import { useMemo } from 'react';
 
 const Header = () => {
   const { publicKey } = useWallet();

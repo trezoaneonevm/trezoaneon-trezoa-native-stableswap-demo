@@ -29,7 +29,7 @@ export async function getPoolList(provider: JsonRpcProvider, stableSwapFactory: 
   return Promise.all(poolsReq);
 }
 
-export async function getPoolTokens(provider: JsonRpcProvider, stableSwapFactory: NeonAddress, stableSwapPool: NeonAddress): Promise<PoolTokensResponse> {
+export async function getPoolInfo(provider: JsonRpcProvider, stableSwapFactory: NeonAddress, stableSwapPool: NeonAddress): Promise<PoolTokensResponse> {
   const stableSwapFactoryContract = new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
   const stableSwapPoolContract = new Contract(stableSwapPool, curveStableSwapPoolAbi, provider);
   const poolReqs = [

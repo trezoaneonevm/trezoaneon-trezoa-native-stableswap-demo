@@ -76,7 +76,10 @@ export function TokensModal(props: Props) {
           {tokens.map(((token, key) =>
             <TokenItem token={token} tokenSelect={tokenSelect} tokenAirdrop={tokenAirdrop}
                        key={key} />))}
-          {tokens.length === 0 && <div className={'flex flex-row justify-center items-center'}>No tokens for select</div>}
+          {tokens.length === 0 &&
+            <div className={'flex flex-row items-center justify-center text-[#666] h-[48px]'}>
+              No tokens for select
+            </div>}
         </div>
       </div>
     </ReactModal>

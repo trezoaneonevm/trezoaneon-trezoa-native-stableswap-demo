@@ -1,13 +1,7 @@
-import { ChangeEvent, FC, useEffect, useMemo, useRef, useState } from 'react';
+import { ChangeEvent, FC, useEffect, useMemo, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  delay,
-  EstimateScheduledTransaction,
-  log,
-  logJson,
-  PreparatorySolanaTransaction
-} from '@neonevm/solana-sign';
+import { EstimateScheduledTransaction, PreparatorySolanaTransaction } from '@neonevm/solana-sign';
 import {
   CreatePoolParams,
   CSPLToken,
@@ -19,15 +13,12 @@ import {
 } from '../../../models';
 import { addresses } from '../../../data';
 import { getTokenBalance } from '../../../utils';
-import { SwapState } from '../../../swap/components';
-import { PoolTokenField } from '../PoolTokenField/PoolTokenField';
+import { PoolTokenSelect } from '../PoolTokenSelect/PoolTokenSelect';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { estimateScheduledGas } from '../../../api';
 import '../../../styles/forms.css';
 import './PoolForm.css';
-
-const DURATION = 3e5;
-const DELAY = 1e3;
+import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing.tsx';
 
 export interface StableSwapPoolFormProps {
   dataMethod(data: StableSwapPoolFormData): Promise<EstimateScheduledTransaction[]>;
@@ -41,14 +32,9 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
   const {
     solanaUser,
     proxyApi,
-    sendTransaction,
     neonEvmProgram,
     chainId
   } = useProxyConnection();
-  const [transactionStates, setTransactionStates] = useState<FormState[]>([]);
-  const [error, setError] = useState<string>(``);
-  const [loading, setLoading] = useState<boolean>(false);
-  const transactionsRef = useRef<FormState[]>([]);
   const [formData, setFormData] = useState<StableSwapPoolFormData>({
     name: '',
     symbol: '',
@@ -85,8 +71,8 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
 
   const isValidForm = useMemo<boolean>(() => {
     const { name, symbol, tokens, amplification, fee } = formData;
-    return name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0 || loading;
-  }, [formData, loading]);
+    return name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0;
+  }, [formData]);
 
   const addToken = () => {
     const token = tokensList.find(t => !formData.tokens.includes(t.address));
@@ -117,19 +103,6 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     setFormData({ ...formData, [field]: value });
   };
 
-  const changeTransactionStates = (state: FormState): void => {
-    setTransactionStates(prev => prev.map(st => {
-      if (st.id === state.id) {
-        return state;
-      }
-      return st;
-    }));
-  };
-
-  const addTransactionStates = (states: FormState[]): void => {
-    setTransactionStates(_ => states);
-  };
-
   const createPoolMethod = async (nonce: number): Promise<SwapTokensResponse> => {
     const params: CreatePoolParams = {
       nonce,
@@ -150,94 +123,17 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     return method({ ...params, transactionGas });
   };
 
-  const executeTransactionState = async (state: FormState): Promise<void> => {
-    try {
-      setLoading(true);
-      setError('');
-      const nonce = Number(await proxyApi.getTransactionCount(solanaUser.neonWallet));
-      const { scheduledTransaction, transactions } = await state.method(nonce);
-      changeTransactionStates(state);
-      if (scheduledTransaction.instructions.length > 0) {
-        const signature = await sendTransaction(scheduledTransaction, 'confirmed', { skipPreflight: false });
-        if (signature) {
-          state.status = transactions.length === 0 ? 'Success' : 'NotStarted';
-          state.signature = signature;
-          changeTransactionStates(state);
-        }
-      } else {
-        state.status = 'Success';
-      }
-
-      if (transactions.length > 0) {
-        const results = [];
-        for (const transaction of transactions) {
-          results.push(proxyApi.sendRawScheduledTransaction(`0x${transaction.serialize()}`));
-        }
-        const resultsHash = await Promise.all(results);
-        logJson(resultsHash);
-
-        const start = Date.now();
-        while (DURATION > Date.now() - start) {
-          const { result } = await proxyApi.getScheduledTreeAccount(solanaUser.neonWallet, nonce);
-          if (result) {
-            state.data = result;
-            state.status = result.activeStatus;
-            state.isCompleted = result.transactions.every(i => i.status === 'Success');
-            changeTransactionStates(state);
-            if (['Success', 'Empty', 'Failed', 'Skipped'].includes(result.activeStatus)) {
-              break;
-            }
-          } else {
-            break;
-          }
-          await delay(DELAY);
-        }
-      }
-    } catch (e: any) {
-      state.status = 'Failed';
-      log(e.message);
-      setError(e.message);
-      setLoading(false);
-    }
-  };
-
-  const executeTransactionsStates = async (transactionStates: FormState[]): Promise<void> => {
-    for (let i = 0; i < transactionStates.length; i++) {
-      const state = transactionStates[i];
-      if (i > 0 && ['Failed', 'Skipped', 'NoStarted'].includes(transactionStates[i - 1].status)) {
-        break;
-      } else {
-        log(`Run transaction ${state.title}`);
-        await executeTransactionState(state);
-        await delay(1e3);
-      }
-    }
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const createPoolState: FormState = {
-        id: 0,
-        title: `Create ${formData.name} Pool`,
-        status: `NotStarted`,
-        signature: ``,
-        isCompleted: false,
-        method: createPoolMethod,
-        data: undefined
-      };
-      transactionsRef.current = [createPoolState];
-      addTransactionStates(transactionsRef.current);
-      await executeTransactionsStates(transactionsRef.current);
-      setLoading(false);
-    } catch (e: any) {
-      log(e.message);
-      if (transactionsRef.current.some(i => !i.data)) {
-        transactionsRef.current = [];
-        addTransactionStates(transactionsRef.current);
-      }
-      setLoading(false);
-    }
-  };
+  const formStates = useMemo<FormState[]>(() => {
+    return [{
+      id: 0,
+      title: `Create ${formData.name} Pool`,
+      status: `NotStarted`,
+      signature: ``,
+      isCompleted: false,
+      method: createPoolMethod,
+      data: undefined
+    }];
+  }, [formData]);
 
   useEffect(() => {
     if (tokenBalanceList.length > 0) {
@@ -270,14 +166,15 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
           <button type="button" onClick={addToken} className="button-small">Add Token</button>
         </div>
         {formData.tokens.map((token, index) => (
-          <PoolTokenField key={index} tokenAddress={token} tokenAddresses={formData.tokens}
-                          index={index}
-                          tokensList={tokenBalanceList} tokenSelect={tokenSelect}
-                          tokenDelete={tokenDelete} />
+          <PoolTokenSelect key={index} tokenAddress={token} tokenAddresses={formData.tokens}
+                           index={index}
+                           tokensList={tokenBalanceList} tokenSelect={tokenSelect}
+                           tokenDelete={tokenDelete} />
         ))}
         {formData.tokens.length === 0 &&
-          <div className={'flex flex-row items-center justify-center text-[#666]'}>No selected
-            tokens</div>}
+          <div className={'flex flex-row items-center justify-center text-[#666] h-[44px]'}>
+            No selected tokens
+          </div>}
       </div>
     </div>
     <div className="form-group flex flex-col gap-[16px]">
@@ -298,20 +195,6 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
                min="0.01" max="0.1" step="0.01" required />
       </div>
     </div>
-    {transactionStates.length > 0 && <div className="form-group">
-      <div className="form-field">
-        {transactionStates.map((state, key) => {
-          return <SwapState key={key} formState={state} loading={loading}
-                            executeState={executeTransactionState}
-                            setLoading={setLoading} />;
-        })}
-      </div>
-    </div>}
-    {error.length > 0 && <div className="form-error">{error}</div>}
-    <div className="form-group">
-      <div className="form-field">
-        <button className="form-button" disabled={isValidForm} onClick={handleSubmit}>Create Pool</button>
-      </div>
-    </div>
+    <FormStateProcessing isValidForm={isValidForm} formStates={formStates} textSubmit={'Create Pool'} />
   </div>;
 };

@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+.pool-token-button {
+  @apply py-[4px] px-[14px] rounded-[8px] cursor-pointer relative;
+  @apply flex flex-row gap-[8px] items-center text-[20px] leading-[20px] w-full justify-between;
+  &:hover {
+    @apply bg-[#0C111D];
+  }
+}
+
+.pool-token-field {
+  @apply flex flex-row justify-between items-center min-w-full mx-[-14px];
+}
+
+.token-icon {
+  @apply flex flex-row items-center justify-center w-[36px] h-[36px];
+}

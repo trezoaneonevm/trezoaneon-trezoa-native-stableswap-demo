@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+.pool-page-item {
+    @apply flex flex-col grow gap-[6px] bg-[#161B26] p-[10px] min-h-[60px];
+}
+
+.pool-page-forms {
+    @apply flex flex-row justify-center items-center max-w-[640px] mx-auto;
+}

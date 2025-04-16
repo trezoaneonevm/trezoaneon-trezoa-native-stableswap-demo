@@ -47,7 +47,7 @@ interface Props {
 
   dataMethod(params: SwapTokenData): Promise<EstimateScheduledTransaction[]>;
 
-  approveMethod(connection: Connection, solanaUser: SolanaNeonAccount, neonEvmProgram: PublicKey, token: CSPLToken, amount: number): Promise<TransactionInstruction | null>;
+  approveMethod(connection: Connection, solanaUser: SolanaNeonAccount, neonEvmProgram: PublicKey, token: CSPLToken, amount: string): Promise<TransactionInstruction | null>;
 
   swapMethod(params: SwapTokenData, transactionData: EstimateScheduledTransaction[], transactionGas: TransactionGas, instructions: TransactionInstruction[]): Promise<SwapTokensResponse>;
 }
@@ -172,7 +172,7 @@ export const SwapForm = (props: Props) => {
       chainId
     };
     const transactions = await dataMethod(params);
-    const approveInstruction = await approveMethod(connection, solanaUser, neonEvmProgram, tokenFrom, amountFrom);
+    const approveInstruction = await approveMethod(connection, solanaUser, neonEvmProgram, tokenFrom, amountFrom.toString());
     const preparatorySolanaTransactions: PreparatorySolanaTransaction[] = [];
     const instructions: TransactionInstruction[] = [];
     if (approveInstruction) {

@@ -101,7 +101,7 @@ export async function swapTokensMultipleWithGasFee(params: SwapTokenData, transa
   };
 }
 
-export async function approveTokenV2Instruction(connection: Connection, solanaUser: SolanaNeonAccount, neonEvmProgram: PublicKey, token: CSPLToken, amount: number): Promise<TransactionInstruction | null> {
+export async function approveTokenV2Instruction(connection: Connection, solanaUser: SolanaNeonAccount, neonEvmProgram: PublicKey, token: CSPLToken, amount: string): Promise<TransactionInstruction | null> {
   const fullAmount = toFullAmount(amount, token.decimals);
   const tokenATA = getAssociatedTokenAddressSync(new PublicKey(token.address_spl), solanaUser.publicKey);
   const [delegatePDA] = neonWalletProgramAddress(token.address, neonEvmProgram);

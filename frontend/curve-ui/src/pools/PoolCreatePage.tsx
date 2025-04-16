@@ -19,7 +19,10 @@ export default function PoolCreatePage() {
     const createData = createStableSwapPoolData(stableSwapFactoryContract, solanaUser.neonWallet, data);
     return [createData];
   };
-  return <div className="flex flex-row flex-grow items-center justify-center">
-    <PoolForm dataMethod={handleFormSubmit} createMethod={createPoolMultipleWithGasFee}></PoolForm>
+  return <div className="flex flex-col flex-grow items-center justify-center">
+    <div>
+      <h3 className={'mb-[20px]'}>Create new pool</h3>
+      <PoolForm dataMethod={handleFormSubmit} createMethod={createPoolMultipleWithGasFee}></PoolForm>
+    </div>
   </div>;
 }

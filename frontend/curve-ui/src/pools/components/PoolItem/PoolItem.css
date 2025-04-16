@@ -9,9 +9,6 @@
 
 .pool-title {
   @apply flex flex-row gap-[4px] items-center text-[16px];
-  .code {
-    @apply flex flex-row gap-[2px] text-[12px] font-mono px-[3px] rounded hover:bg-[#512da8aa]  active:bg-[#512da8ff] cursor-copy;
-  }
 }
 
 .pool-symbol {
