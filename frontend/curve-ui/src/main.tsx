@@ -6,7 +6,7 @@ import App from './app/App';
 import './styles/index.css';
 import './styles/forms.css';
 
-const queryClient = new QueryClient({
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,

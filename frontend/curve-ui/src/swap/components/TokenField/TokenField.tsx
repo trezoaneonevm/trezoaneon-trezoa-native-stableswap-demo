@@ -13,7 +13,7 @@ type Props = {
     amount: string;
   },
   type: 'from' | 'to';
-  maxAmount: number;
+  maxAmount?: number;
   label: string;
   tokensList: CTokenBalance[];
   excludedToken: string;
@@ -71,7 +71,7 @@ export const TokenField = (props: Props) => {
 
   const handleInput = (amount: string | undefined): void => {
     const b = Number(amount);
-    const a = b < 0 ? '0' : b > maxAmount ? maxAmount.toString() : amount;
+    const a = b < 0 ? '0' : maxAmount && b > maxAmount ? maxAmount.toString() : amount;
     const c = a ? a : '';
     setTokenData(type, { amount: c, token: data.token });
   };

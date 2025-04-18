@@ -36,7 +36,7 @@ function App() {
     <BrowserRouter>
       <Layout>
         <Routes>
-          <Route path={`/swap`} element={<SwapPage />} />
+          {/*<Route path={`/swap`} element={<SwapPage />} />*/}
           <Route path={`/pools`} element={<PoolsPage />} />
           <Route path={`/pools/create`} element={<PoolCreatePage />} />
           <Route path={`/pools/:poolAddress`} element={<PoolPage/>}>
@@ -45,7 +45,7 @@ function App() {
             <Route path={`swap`} element={<PoolSwapForm />} />
             <Route path={``} element={<Navigate to={`deposit`} replace={true} />} />
           </Route>
-          <Route path={`/`} element={<Navigate to={`/swap`} replace={true} />} />
+          <Route path={`/`} element={<Navigate to={`/pools`} replace={true} />} />
         </Routes>
       </Layout>
     </BrowserRouter>

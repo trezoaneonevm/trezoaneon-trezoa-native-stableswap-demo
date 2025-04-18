@@ -629,7 +629,7 @@ export const curveStableSwapPoolAbi = [
       }
     ]
   },
-  {
+  /*{
     'stateMutability': 'nonpayable',
     'type': 'function',
     'name': 'remove_liquidity',
@@ -674,7 +674,7 @@ export const curveStableSwapPoolAbi = [
         'type': 'uint256[]'
       }
     ]
-  },
+  },*/
   {
     'stateMutability': 'nonpayable',
     'type': 'function',

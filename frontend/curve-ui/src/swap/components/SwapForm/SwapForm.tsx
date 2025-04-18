@@ -4,7 +4,6 @@ import {
   delay,
   EstimateScheduledTransaction,
   log,
-  logJson,
   NeonAddress,
   PreparatorySolanaTransaction,
   prepareSolanaInstruction,
@@ -12,8 +11,9 @@ import {
 } from '@neonevm/solana-sign';
 import { SPLToken } from '@neonevm/token-transfer-core';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Contract } from 'ethers';
+import { useParams } from 'react-router';
 import { Big } from 'big.js';
 import { PROXY_ENV } from '../../../environments';
 import {
@@ -29,17 +29,18 @@ import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { addresses, curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
 import { estimateScheduledGas, estimateStableSwapAmount, getPoolCoins } from '../../../api';
 import { getTokenBalance } from '../../../utils';
-import { SwapState } from '../SwapState/SwapState';
 import { TokenField } from '../TokenField/TokenField';
 import './SwapForm.css';
+import {
+  FormStateProcessing
+} from '../../../pools/components/FormStateProcessing/FormStateProcessing';
+import { poolService } from '../../../pools/services/pool.service';
 
 interface FormData {
   from: { token: string, amount: string },
   to: { token: string, amount: string },
 }
 
-const DURATION = 3e5;
-const DELAY = 1e3;
 const MAX_AMOUNT = PROXY_ENV === 'devnet' ? 10 : 20;
 
 interface Props {
@@ -56,18 +57,24 @@ export const SwapForm = (props: Props) => {
   const { tokensList, dataMethod, approveMethod, swapMethod } = props;
   const { connected, publicKey } = useWallet();
   const [tokenBalanceList, setTokenBalanceList] = useState<CTokenBalance[]>([]);
+  const { poolAddress } = useParams();
   const { connection } = useConnection();
+  const { stableSwapFactory } = addresses.contracts;
+
   const {
     solanaUser,
     proxyApi,
     chainId,
     neonEvmProgram,
-    sendTransaction,
     provider
   } = useProxyConnection();
 
+  const {
+    data: poolInfo,
+    refetch: poolInfoUpdate
+  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+
   const stableSwapFactoryContract = useMemo(() => {
-    const { stableSwapFactory } = addresses.contracts;
     return new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
   }, [provider]);
 
@@ -85,12 +92,9 @@ export const SwapForm = (props: Props) => {
     initialData: []
   });
 
-  const [loading, setLoading] = useState<boolean>(false);
-  const [transactionStates, setTransactionStates] = useState<FormState[]>([]);
-  const transactionsRef = useRef<FormState[]>([]);
-  const [error, setError] = useState<string>(``);
   const [fieldLoading, setFieldLoading] = useState<boolean>(false);
   const [balanceLoading, setBalanceLoading] = useState<boolean>(false);
+
   const [formData, setFormData] = useState<FormData>({
     from: { token: '', amount: '' },
     to: { token: '', amount: '' }
@@ -114,38 +118,15 @@ export const SwapForm = (props: Props) => {
 
   const buttonText = useMemo((): string => {
     const { from, to } = formData;
-    if (!connected) {
-      return `Connect wallet`;
-    }
     if (from.amount?.length === 0 || to.amount?.length === 0) {
       return `Enter an amount`;
     }
-    if (loading) {
-      return `Wait...`;
-    }
     return `Swap`;
-  }, [formData, connected, loading]);
+  }, [formData, connected]);
 
   const formDisabled = useMemo<boolean>(() => {
-    return !publicKey || formValidation || loading || fieldLoading;
-  }, [formValidation, loading, publicKey, fieldLoading]);
-
-  const changeTransactionStates = (state: FormState): void => {
-    setTransactionStates(prev => prev.map(st => {
-      if (st.id === state.id) {
-        return state;
-      }
-      return st;
-    }));
-  };
-
-  const addTransactionStates = (states: FormState[]): void => {
-    setTransactionStates(_ => states);
-  };
-
-  const resetTransactionStates = (): void => {
-    setTransactionStates(_ => []);
-  };
+    return !publicKey || formValidation || fieldLoading;
+  }, [formValidation, publicKey, fieldLoading]);
 
   const swapTokens = async (nonce: number): Promise<SwapTokensResponse> => {
     const [tokenFrom, tokenTo] = tokenFromTo;
@@ -190,95 +171,6 @@ export const SwapForm = (props: Props) => {
     return method({ ...params, transactionGas });
   };
 
-  const executeTransactionState = async (state: FormState): Promise<void> => {
-    try {
-      setLoading(true);
-      setError('');
-      const nonce = Number(await proxyApi.getTransactionCount(solanaUser.neonWallet));
-      const { scheduledTransaction, transactions } = await state.method(nonce);
-      changeTransactionStates(state);
-      if (scheduledTransaction.instructions.length > 0) {
-        const signature = await sendTransaction(scheduledTransaction, 'confirmed', { skipPreflight: false });
-        if (signature) {
-          state.status = transactions.length === 0 ? 'Success' : 'NotStarted';
-          state.signature = signature;
-          changeTransactionStates(state);
-        }
-      } else {
-        state.status = 'Success';
-      }
-
-      if (transactions.length > 0) {
-        const results = [];
-        for (const transaction of transactions) {
-          results.push(proxyApi.sendRawScheduledTransaction(`0x${transaction.serialize()}`));
-        }
-        const resultsHash = await Promise.all(results);
-        logJson(resultsHash);
-
-        const start = Date.now();
-        while (DURATION > Date.now() - start) {
-          const { result } = await proxyApi.getScheduledTreeAccount(solanaUser.neonWallet, nonce);
-          if (result) {
-            state.data = result;
-            state.status = result.activeStatus;
-            state.isCompleted = result.transactions.every(i => i.status === 'Success');
-            changeTransactionStates(state);
-            if (['Success', 'Empty', 'Failed', 'Skipped'].includes(result.activeStatus)) {
-              break;
-            }
-          } else {
-            break;
-          }
-          await delay(DELAY);
-        }
-      }
-    } catch (e: any) {
-      state.status = 'Failed';
-      log(e.message);
-      setError(e.message);
-      setLoading(false);
-    }
-  };
-
-  const executeTransactionsStates = async (transactionStates: FormState[]): Promise<void> => {
-    for (let i = 0; i < transactionStates.length; i++) {
-      const state = transactionStates[i];
-      if (i > 0 && ['Failed', 'Skipped', 'NoStarted'].includes(transactionStates[i - 1].status)) {
-        break;
-      } else {
-        log(`Run transaction ${state.title}`);
-        await executeTransactionState(state);
-        await delay(1e3);
-      }
-    }
-  };
-
-  const handleSubmit = async () => {
-    try {
-      const swapTokensState: FormState = {
-        id: 0,
-        title: `Swap tokens`,
-        status: `NotStarted`,
-        signature: ``,
-        isCompleted: false,
-        method: swapTokens,
-        data: undefined
-      };
-      transactionsRef.current = [/*approveState, */swapTokensState];
-      addTransactionStates(transactionsRef.current);
-      await executeTransactionsStates(transactionsRef.current);
-      setLoading(false);
-    } catch (e: any) {
-      log(e.message);
-      if (transactionsRef.current.some(i => !i.data)) {
-        transactionsRef.current = [];
-        addTransactionStates(transactionsRef.current);
-      }
-      setLoading(false);
-    }
-  };
-
   const handleSwitch = () => {
     const { from, to } = formData;
     // note: potential bug
@@ -286,8 +178,6 @@ export const SwapForm = (props: Props) => {
       to.amount = MAX_AMOUNT.toString();
     }
     setFormData({ from: to, to: from });
-    setError('');
-    resetTransactionStates();
   };
 
   const handleTokenData = (type: 'from' | 'to', value: {
@@ -295,10 +185,6 @@ export const SwapForm = (props: Props) => {
     amount: string;
   }): void => {
     setFormData(prevData => {
-      if (prevData[type].token !== value.token || prevData[type].amount !== value.amount) {
-        setError('');
-        resetTransactionStates();
-      }
       return ({ ...prevData, [type]: value });
     });
   };
@@ -324,6 +210,18 @@ export const SwapForm = (props: Props) => {
     setBalanceLoading(false);
   };
 
+  const formStates = useMemo<FormState[]>(() => {
+    return [{
+      id: 0,
+      title: `Swap tokens from ${poolInfo?.pool.name} Pool`,
+      status: `NotStarted`,
+      signature: ``,
+      isCompleted: false,
+      method: swapTokens,
+      data: undefined
+    }];
+  }, [poolInfo]);
+
   useEffect(() => {
     if (tokensList.length > 0) {
       setFormData(prevState => {
@@ -337,11 +235,10 @@ export const SwapForm = (props: Props) => {
 
   useEffect(() => {
     getBalance().catch(log);
-  }, [publicKey, loading]);
+  }, [publicKey]);
 
   useEffect(() => {
     if (!connected) {
-      resetTransactionStates();
       setFormData(prevState => {
         prevState.from.amount = '';
         prevState.to.amount = '';
@@ -365,6 +262,11 @@ export const SwapForm = (props: Props) => {
       handleTokenData('to', { token: formData.to.token, amount: '' });
     }
   }, [formData.from.amount, tokenFromTo, provider, poolTokens]);
+
+  const refresh = async () => {
+    await delay(1e3);
+    poolInfoUpdate();
+  };
 
   return (
     <>
@@ -395,23 +297,8 @@ export const SwapForm = (props: Props) => {
                       label="To" type="to" />
         </div>
       </div>
-      {transactionStates.length > 0 && <div className="form-group">
-        <div className="form-field">
-          {transactionStates.map((state, key) => {
-            return <SwapState key={key} formState={state} loading={loading}
-                              executeState={executeTransactionState}
-                              setLoading={setLoading} />;
-          })}
-        </div>
-      </div>}
-      {error.length > 0 && <div className="form-error">{error}</div>}
-      <div className="form-group">
-        <div className="form-field">
-          <button className="form-button" onClick={handleSubmit} disabled={formDisabled}>
-            {buttonText}
-          </button>
-        </div>
-      </div>
+      <FormStateProcessing isValidForm={formDisabled} formStates={formStates} refresh={refresh}
+                           textSubmit={buttonText} />
     </>
   );
 };

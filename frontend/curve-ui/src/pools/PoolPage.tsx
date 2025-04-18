@@ -1,27 +1,23 @@
-import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useParams } from 'react-router';
-import { formatUnits, isAddress } from 'ethers';
+import { formatUnits } from 'ethers';
 import { JSX, useMemo } from 'react';
 import { addresses } from '../data';
-import { getPoolInfo } from '../api';
 import { useProxyConnection } from '../wallet/ProxyConnection';
-import { PoolTokenFeeInfo, PoolTokensResponse } from '../models';
+import { PoolTokenFeeInfo } from '../models';
 import { PoolTokenFee } from './components/PoolTokenFee/PoolTokenFee';
 import { Address } from './components/Address/Address';
+import { poolService } from './services/pool.service';
 import './PoolPage.css';
 
 export default function PoolPage(): JSX.Element {
   const { provider } = useProxyConnection();
   const { poolAddress } = useParams();
+  const { contracts: { stableSwapFactory } } = addresses;
 
-  const { data: poolInfo, isLoading } = useQuery<PoolTokensResponse>({
-    queryKey: [`pool.${poolAddress}`, poolAddress, provider],
-    queryFn: () => {
-      const { stableSwapFactory } = addresses.contracts;
-      return getPoolInfo(provider, stableSwapFactory, poolAddress!);
-    },
-    enabled: !!provider && isAddress(poolAddress)
-  });
+  const {
+    data: poolInfo,
+    isLoading
+  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
 
   const poolTokens = useMemo<PoolTokenFeeInfo[]>(() => {
     const result: PoolTokenFeeInfo[] = [];

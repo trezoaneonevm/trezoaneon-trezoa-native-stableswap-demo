@@ -32,6 +32,16 @@ export function addLiquidityData(provider: JsonRpcProvider, stableSwapPoolAddres
   };
 }
 
+export function removeLiquidityData(provider: JsonRpcProvider, stableSwapPoolAddress: NeonAddress, neonWallet: NeonAddress, amount: bigint, minAmounts: number[]): EstimateScheduledTransaction {
+  const stableSwapPoolContract: Contract = new Contract(stableSwapPoolAddress, curveStableSwapPoolAbi, provider);
+  const liquidityData = stableSwapPoolContract.interface.encodeFunctionData('remove_liquidity', [amount, minAmounts, neonWallet, false]);
+  return {
+    from: neonWallet,
+    to: stableSwapPoolAddress,
+    data: liquidityData
+  };
+}
+
 export async function createMultipleTransactionWithGasFee(params: CreatePoolParams, transactionGas: TransactionGas, scheduledTransactions: EstimateScheduledTransaction[], instructions: TransactionInstruction[] = []): Promise<SwapTokensResponse> {
   const {
     neonEvmProgram,

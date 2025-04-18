@@ -1,27 +1,22 @@
 import { NeonAddress } from '@neonevm/solana-sign';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { useQuery } from '@tanstack/react-query';
-import { PublicKey, TokenAmount } from '@solana/web3.js';
+import { formatUnits } from 'ethers';
 import { useMemo } from 'react';
 import AmountInput from 'react-currency-input-field';
-import { formatUnits } from 'ethers';
 import { addresses, tokenIcons } from '../../../data';
-import { getTokenBalance } from '../../../utils';
-import { CSPLToken } from '../../../models';
 import './PoolTokenField.css';
 
 type Props = {
   value: string;
   tokenAddress: NeonAddress;
+  balance?: number | string;
+  maxAmount?: number | bigint;
   disabled?: boolean;
   loading?: boolean;
   setValue(token: NeonAddress, value: string): void;
 };
 
 export const PoolTokenField = (props: Props) => {
-  const { value, tokenAddress, setValue, disabled = false, loading } = props;
-  const { connection } = useConnection();
-  const { publicKey } = useWallet();
+  const { value, tokenAddress, balance, maxAmount, setValue, disabled = false, loading } = props;
 
   const token = useMemo(() => {
     const { tokens } = addresses;
@@ -31,15 +26,6 @@ export const PoolTokenField = (props: Props) => {
     }
   }, [tokenAddress]);
 
-  const { data: solanaBalance } = useQuery<TokenAmount | undefined>({
-    queryKey: [`balance.${tokenAddress}`, publicKey, token],
-    queryFn: async ({ queryKey }) => {
-      const [_, publicKey, token] = queryKey;
-      return getTokenBalance(connection, publicKey as PublicKey, token as CSPLToken);
-    },
-    enabled: !!publicKey && !!token
-  });
-
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol?.toLowerCase();
     const icon = symbol && Object.prototype.hasOwnProperty.call(tokenIcons, symbol!) ? tokenIcons[symbol] : 'token.svg';
@@ -47,16 +33,16 @@ export const PoolTokenField = (props: Props) => {
   }, [token]);
 
   const tokenBalance = useMemo(() => {
-    if (solanaBalance) {
-      return `Available: ${formatUnits(solanaBalance.amount, solanaBalance.decimals)} ${token?.symbol}`;
+    if (balance && token) {
+      return `Available: ${formatUnits(balance, token?.decimals)} ${token?.symbol}`;
     }
     return `Available: 0.0 ${token?.symbol}`;
-  }, [token, solanaBalance]);
+  }, [token, balance]);
 
   const handleInput = (amount: string | undefined): void => {
     if (setValue) {
       const b = Number(amount);
-      const a = b < 0 ? '0' : b > solanaBalance?.uiAmount! ? solanaBalance?.uiAmountString : amount;
+      const a = b < 0 ? '0' : b > Number(maxAmount) ? maxAmount?.toString() : amount;
       const c = a ? a : '';
       setValue(tokenAddress, c);
     }

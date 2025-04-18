@@ -1,25 +1,18 @@
-import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { addresses } from '../data';
-import { getPoolList } from '../api';
 import { useProxyConnection } from '../wallet/ProxyConnection';
 import { PoolItem } from './components/PoolItem/PoolItem';
 import './PoolsPage.css';
+import { poolService } from './services/pool.service.ts';
 
 export default function PoolsPage() {
   const { provider } = useProxyConnection();
+  const { contracts: { stableSwapFactory } } = addresses;
 
-  const { data: poolsList, isFetching } = useQuery({
-    queryKey: [`pools`],
-    queryFn: () => {
-      const { stableSwapFactory } = addresses.contracts;
-      return getPoolList(provider, stableSwapFactory);
-    },
-    initialData: []
-  });
+  const { data: poolsList, isFetching } = poolService.pools(provider, stableSwapFactory);
 
   return <div className="mx-auto w-full max-w-[900px]">
-    <div className='flex flex-row w-full gap-[10px] justify-between mb-[20px]'>
+    <div className="flex flex-row w-full gap-[10px] justify-between mb-[20px]">
       <h3 className="flex flex-row items-center gap-[6px] relative">
         <span>Pools</span>
         {isFetching && <div className="absolute right-[-18px] top-[9px] animate-spin">
@@ -30,7 +23,7 @@ export default function PoolsPage() {
         <Link className={'button-small'} to={'/pools/create'}>Create</Link>
       </div>
     </div>
-    <div className='flex flex-col gap-[3px] bg-[#161B26] p-[10px] rounded min-h-[70px] relative'>
+    <div className="flex flex-col gap-[3px] bg-[#161B26] p-[10px] rounded min-h-[70px] relative">
       {poolsList.map((pool, key) => <PoolItem key={key} id={key} pool={pool} />)}
     </div>
   </div>;

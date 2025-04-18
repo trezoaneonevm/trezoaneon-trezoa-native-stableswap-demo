@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { delay, log, logJson } from '@neonevm/solana-sign';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
@@ -14,10 +14,12 @@ interface Props {
   formStates: FormState[];
 
   refresh?(): Promise<any>;
+
+  reset?(): Promise<any>;
 }
 
 export function FormStateProcessing(props: Props) {
-  const { textSubmit, isValidForm, formStates, refresh } = props;
+  const { textSubmit, isValidForm, formStates, refresh, reset } = props;
   const { solanaUser, proxyApi, sendTransaction } = useProxyConnection();
   const { publicKey } = useWallet();
   const [transactionStates, setTransactionStates] = useState<FormState[]>([]);
@@ -130,6 +132,15 @@ export function FormStateProcessing(props: Props) {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (reset) {
+      reset().then(_ => {
+        setError('');
+        setTransactionStates([]);
+      });
+    }
+  }, []);
 
   return <>
     {transactionStates.length > 0 && <div className="form-group">
