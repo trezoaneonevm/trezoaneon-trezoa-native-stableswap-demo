@@ -4,6 +4,7 @@ import { useWallet } from '@solana/wallet-adapter-react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { SwapState } from '../../../swap/components';
 import { FormState } from '../../../models';
+import { FormError } from '../FormError/FormError.tsx';
 
 const DURATION = 3e5;
 const DELAY = 1e3;
@@ -24,7 +25,7 @@ export function FormStateProcessing(props: Props) {
   const { publicKey } = useWallet();
   const [transactionStates, setTransactionStates] = useState<FormState[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string>(``);
+  const [error, setError] = useState<Error | null>(null);
   const transactionsRef = useRef<FormState[]>([]);
 
   const formTextSubmit = useMemo<string>(() => {
@@ -53,7 +54,7 @@ export function FormStateProcessing(props: Props) {
   const executeTransactionState = async (state: FormState): Promise<void> => {
     try {
       setLoading(true);
-      setError('');
+      setError(null);
       const nonce = Number(await proxyApi.getTransactionCount(solanaUser.neonWallet));
       const { scheduledTransaction, transactions } = await state.method(nonce);
       changeTransactionStates(state);
@@ -95,8 +96,7 @@ export function FormStateProcessing(props: Props) {
       }
     } catch (e: any) {
       state.status = 'Failed';
-      log(e.message);
-      setError(e.message);
+      setError(e);
       setLoading(false);
     }
   };
@@ -136,7 +136,7 @@ export function FormStateProcessing(props: Props) {
   useEffect(() => {
     if (reset) {
       reset().then(_ => {
-        setError('');
+        setError(null);
         setTransactionStates([]);
       });
     }
@@ -152,7 +152,7 @@ export function FormStateProcessing(props: Props) {
         })}
       </div>
     </div>}
-    {error.length > 0 && <div className="form-error">{error}</div>}
+    <FormError error={error} />
     <div className="form-group">
       <div className="form-field">
         <button className="form-button" disabled={isValidForm || loading} onClick={handleSubmit}>

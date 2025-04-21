@@ -20,7 +20,7 @@ export default function PoolCreatePage() {
     return [createData];
   };
   return <div className="flex flex-col flex-grow items-center justify-center">
-    <div>
+    <div className={'max-w-[624px]'}>
       <h3 className={'mb-[20px]'}>Create new pool</h3>
       <PoolForm dataMethod={handleFormSubmit} createMethod={createPoolMultipleWithGasFee}></PoolForm>
     </div>

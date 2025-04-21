@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+.form-error {
+  @apply flex flex-col gap-[10px] p-6 bg-[#F04438] text-white rounded-lg max-w-full;
+}
+
+.form-error-title {
+  @apply flex flex-row gap-[10px] justify-between items-start cursor-default;
+  h4 {
+    @apply text-[14px];
+  }
+}
+
+.form-error-details {
+  @apply font-mono text-[10px] rounded;
+}
+
+.form-error-details-button {
+  @apply flex flex-row items-center justify-center cursor-pointer;
+  &.open {
+    @apply rotate-180 transition-transform;
+  }
+}

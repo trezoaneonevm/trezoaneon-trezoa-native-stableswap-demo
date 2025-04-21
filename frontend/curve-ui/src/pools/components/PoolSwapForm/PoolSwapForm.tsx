@@ -253,7 +253,7 @@ export function PoolSwapForm() {
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-[10px]">
       <div className="form-group">
         <div className="form-field">
           <TokenField data={formData.from} tokensList={tokenBalanceList}

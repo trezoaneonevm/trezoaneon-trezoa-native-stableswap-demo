@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { Navigate } from './Navigate';
 import './layout.css';
+import { NavLink } from 'react-router';
 
 const Header = () => {
   const { publicKey } = useWallet();
@@ -25,10 +26,10 @@ const Header = () => {
   return <header className={'flex flex-row justify-center transition z-10'}>
     <div className={'flex flex-row items-left justify-between w-full p-2'}>
       <div className={'flex flex-row items-center justify-center gap-[16px]'}>
-        <div className="logo">
+        <NavLink className="logo" to={'/'}>
           <img src="/assets/logo.svg" width="32" height="32" alt="Neon" />
           <span><strong>Swap</strong> Demo</span>
-        </div>
+        </NavLink>
         <div className={`flex flex-row items-center justify-center`}>
           <Navigate />
         </div>

@@ -6,7 +6,8 @@ const {
   transferERC20TokenToBankAccount,
   erc20ForSPLToken,
   transferTokenToMemberWallet,
-  transferSolToMemberWallet
+  transferSolToMemberWallet,
+  airdropNEON
 } = require('./utils');
 
 async function main() {
@@ -18,10 +19,9 @@ async function main() {
   await transferSolToMemberWallet(connection, solanaWallet.publicKey, 1);
 
   const deployer = (await ethers.getSigners())[0];
-  // const admin = (await ethers.getSigners())[1];
-  // await airdropNEON(deployer.address, 500);
-  // await airdropNEON(admin.address, 500);
-
+/*  const admin = (await ethers.getSigners())[1];
+  await airdropNEON(deployer.address, 500);
+  await airdropNEON(admin.address, 500);*/
   const tokenKeys = [
     'token_a',
     'token_b',

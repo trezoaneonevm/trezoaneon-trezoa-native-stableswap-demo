@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 .logo {
-  @apply flex flex-row items-center gap-[8px] text-lg;
+  @apply flex flex-row items-center gap-[8px] text-white hover:text-white text-lg;
 }
 
 .navigate-menu {
