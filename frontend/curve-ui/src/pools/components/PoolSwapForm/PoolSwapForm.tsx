@@ -1,6 +1,5 @@
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useQuery } from '@tanstack/react-query';
-import { SPLToken } from '@neonevm/token-transfer-core';
 import { TransactionInstruction } from '@solana/web3.js';
 import {
   delay,
@@ -10,8 +9,7 @@ import {
 } from '@neonevm/solana-sign';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
-import { Contract } from 'ethers';
-import { Big } from 'big.js';
+import { Contract, formatUnits } from 'ethers';
 import {
   CSPLToken,
   CTokenBalance,
@@ -32,13 +30,18 @@ import {
   swapTokenTransactionData
 } from '../../../api';
 import { getTokenBalance } from '../../../utils';
-import { TokenField } from '../../../swap/components';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
 import { poolService } from '../../services/pool.service';
+import { TokenField } from '../TokenField/TokenField.tsx';
 
-interface FormData {
-  from: { token: string, amount: string },
-  to: { token: string, amount: string },
+interface FormDataField {
+  token: CSPLToken | null;
+  amount: string;
+}
+
+interface PoolSwapFormData {
+  from: FormDataField;
+  to: FormDataField;
 }
 
 export function PoolSwapForm() {
@@ -64,10 +67,9 @@ export function PoolSwapForm() {
   }, [provider, poolAddress]);
 
   const [fieldLoading, setFieldLoading] = useState<boolean>(false);
-  const [balanceLoading, setBalanceLoading] = useState<boolean>(false);
-  const [formData, setFormData] = useState<FormData>({
-    from: { token: '', amount: '' },
-    to: { token: '', amount: '' }
+  const [formData, setFormData] = useState<PoolSwapFormData>({
+    from: { token: null, amount: '' },
+    to: { token: null, amount: '' }
   });
 
   const { data: poolTokens } = useQuery<NeonAddress[]>({
@@ -107,7 +109,7 @@ export function PoolSwapForm() {
 
   const formValidation = useMemo((): boolean => {
     const { from, to } = formData;
-    const tokenFrom = tokenBalanceList.find(t => t.token.symbol === formData.from.token)!;
+    const tokenFrom = tokenBalanceList.find(t => t.token.symbol === formData.from.token?.symbol)!;
     const a = Number(from.amount);
     const b = Number(to.amount);
     const c = [NaN, 0];
@@ -117,12 +119,12 @@ export function PoolSwapForm() {
 
   const tokenFromTo = useMemo<CSPLToken[]>(() => {
     if (tokens.length) {
-      const tokenFrom = tokens.find(t => t.symbol === formData.from.token)!;
-      const tokenTo = tokens.find(t => t.symbol === formData.to.token)!;
+      const tokenFrom = formData.from.token!;
+      const tokenTo = formData.to.token!;
       return [tokenFrom, tokenTo];
     }
     return [];
-  }, [formData.from.token, formData.to.token, tokens.length]);
+  }, [formData.from.token, formData.to.token]);
 
   const buttonText = useMemo((): string => {
     const { from, to } = formData;
@@ -190,22 +192,8 @@ export function PoolSwapForm() {
     setFormData({ from: to, to: from });
   };
 
-  const handleTokenData = (type: 'from' | 'to', value: {
-    token: string;
-    amount: string;
-  }): void => {
+  const handleTokenData = (type: 'from' | 'to', value: FormDataField): void => {
     setFormData(prevData => ({ ...prevData, [type]: value }));
-  };
-
-  const updateTokenBalance = async (token: SPLToken): Promise<void> => {
-    const id = tokenBalanceList.findIndex(i => i.token.address === token.address);
-    setBalanceLoading(true);
-    if (id > -1) {
-      const cTokenBalance = tokenBalanceList[id];
-      cTokenBalance.balance = await getTokenBalance(connection, publicKey!, token);
-    }
-    // setTokenBalanceList(() => tokenBalanceList);
-    setBalanceLoading(false);
   };
 
   const formStates = useMemo<FormState[]>(() => {
@@ -236,7 +224,8 @@ export function PoolSwapForm() {
     if (poolTokens?.length > 0 && amountFrom && Number(amountFrom) > 0) {
       setFieldLoading(true);
       estimateStableSwapAmount(stableSwapPoolContract, poolTokens, tokenFrom, tokenTo, amountFrom).then(balance => {
-        const amount = new Big(balance.toString()).div(new Big(10).pow(tokenTo.decimals)).toString();
+        // const amount = new Big(balance.toString()).div(new Big(10).pow(tokenTo.decimals)).toString();
+        const amount = formatUnits(balance, tokenTo.decimals);
         handleTokenData('to', { token: formData.to.token, amount });
       }).then(() => delay(300)).then(() => {
         setFieldLoading(false);
@@ -246,10 +235,20 @@ export function PoolSwapForm() {
     }
   }, [formData.from.amount, tokenFromTo, provider, poolTokens]);
 
+  useEffect(() => {
+    if (tokens.length > 1) {
+      const [tokenFrom, tokenTo] = tokens;
+      setFormData(prevData => ({
+        ...prevData,
+        from: { token: tokenFrom, amount: '' },
+        to: { token: tokenTo, amount: '' }
+      }));
+    }
+  }, [tokens]);
+
   const refresh = async () => {
     poolInfoUpdate();
     updateTokenBalances();
-    // await Promise.all(balancesUpdate.map(d => d()));
   };
 
   return (
@@ -259,9 +258,6 @@ export function PoolSwapForm() {
           <TokenField data={formData.from} tokensList={tokenBalanceList}
                       excludedToken={formData.to.token}
                       setTokenData={handleTokenData}
-                      updateTokenBalance={updateTokenBalance}
-                      // maxAmount={MAX_AMOUNT}
-                      loading={balanceLoading}
                       label="From" type="from" />
         </div>
         <div className="form-divider">
@@ -274,9 +270,7 @@ export function PoolSwapForm() {
           <TokenField data={formData.to} tokensList={tokenBalanceList}
                       excludedToken={formData.from.token}
                       setTokenData={handleTokenData}
-                      updateTokenBalance={updateTokenBalance}
-                      // maxAmount={MAX_AMOUNT}
-                      loading={fieldLoading || balanceLoading}
+                      loading={fieldLoading}
                       disabled={true}
                       label="To" type="to" />
         </div>

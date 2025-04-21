@@ -7,12 +7,6 @@ import { PoolWithdrawForm } from '../pools/components/PoolWithdrawForm/PoolWithd
 import { PoolSwapForm } from '../pools/components/PoolSwapForm/PoolSwapForm.tsx';
 import './App.css';
 
-export const SwapPage = lazy(() => {
-  return import('../swap/SwapPage').catch(() => ({
-    default: () => <ErrorPage />
-  }));
-});
-
 export const PoolsPage = lazy(() => {
   return import('../pools/PoolsPage').catch(() => ({
     default: () => <ErrorPage />
@@ -36,7 +30,6 @@ function App() {
     <BrowserRouter>
       <Layout>
         <Routes>
-          {/*<Route path={`/swap`} element={<SwapPage />} />*/}
           <Route path={`/pools`} element={<PoolsPage />} />
           <Route path={`/pools/create`} element={<PoolCreatePage />} />
           <Route path={`/pools/:poolAddress`} element={<PoolPage/>}>

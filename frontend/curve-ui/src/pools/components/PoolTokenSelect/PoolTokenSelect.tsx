@@ -1,7 +1,7 @@
 import { NeonAddress } from '@neonevm/solana-sign';
 import { MouseEvent, useMemo, useState } from 'react';
 import { formatUnits } from 'ethers';
-import { TokensModal } from '../../../swap/components';
+import { TokensModal } from '../TokensModal/TokensModal';
 import { tokenIcons } from '../../../data';
 import { CSPLToken, CTokenBalance } from '../../../models';
 import './PoolTokenSelect.css';

@@ -1,23 +1,10 @@
 import { EstimateScheduledTransaction, NeonAddress } from '@neonevm/solana-sign';
 import { Contract, Interface, parseUnits } from 'ethers';
-import { addresses, erc20ForSplAbi } from '../data';
+import { erc20ForSplAbi } from '../data';
 import { CSPLToken, SwapTokenData } from '../models';
 
 export async function getPoolCoins(stableSwapFactoryContract: Contract, stableSwapPool: NeonAddress): Promise<NeonAddress[]> {
   return Array.from(await stableSwapFactoryContract.get_coins(stableSwapPool));
-}
-
-export async function getPoolTokens(stableSwapFactoryContract: Contract, stableSwapPool: NeonAddress): Promise<CSPLToken[]> {
-  const result: CSPLToken[] = [];
-  const { tokens } = addresses;
-  const items: NeonAddress[] = Array.from(await stableSwapFactoryContract.get_coins(stableSwapPool));
-  for (const address of items) {
-    const id = tokens.findIndex(i => i.address === address);
-    if (id === -1) {
-      result.push(tokens[id]);
-    }
-  }
-  return result;
 }
 
 export async function estimateStableSwapAmount(poolContract: Contract, poolTokens: NeonAddress[], tokenFrom: CSPLToken, tokenTo: CSPLToken, amountFrom: string): Promise<any> {

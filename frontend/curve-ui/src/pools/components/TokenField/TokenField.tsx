@@ -1,61 +1,62 @@
-import { SPLToken } from '@neonevm/token-transfer-core';
 import { useMemo, useState } from 'react';
 import AmountInput from 'react-currency-input-field';
 import { Big } from 'big.js';
-import { TokensModal } from '../TokensModal/TokensModal';
 import { tokenIcons } from '../../../data';
-import { CTokenBalance } from '../../../models';
+import { CSPLToken, CTokenBalance } from '../../../models';
+import { TokensModal } from '../TokensModal/TokensModal';
 import './TokenField.css';
 
+interface FormDataField {
+  token: CSPLToken | null;
+  amount: string;
+}
+
 type Props = {
-  data: {
-    token: string;
-    amount: string;
-  },
+  data: FormDataField;
   type: 'from' | 'to';
-  maxAmount?: number;
   label: string;
   tokensList: CTokenBalance[];
-  excludedToken: string;
+  excludedToken: FormDataField['token'];
   disabled?: boolean;
-  loading: boolean;
-  setTokenData(type: 'from' | 'to', data: { token: string; amount: string; }): void;
-  updateTokenBalance(token: SPLToken): Promise<void>;
+  loading?: boolean;
+  setTokenData(type: 'from' | 'to', data: FormDataField): void;
 };
 
 export const TokenField = (props: Props) => {
   const {
-    data, tokensList, type,
-    label, setTokenData, updateTokenBalance, excludedToken, disabled = false, loading, maxAmount
+    data, tokensList, type, excludedToken,
+    label, setTokenData, disabled = false, loading
   } = props;
   const [openModal, setOpenModal] = useState(false);
 
-  const token = useMemo<CTokenBalance | null>(() => {
-    const symbol = data.token ? data.token : '';
-    const id = tokensList.findIndex(i => i.token.symbol === symbol);
-    if (id > -1) {
-      return tokensList[id];
-    }
-    return null;
-  }, [data, tokensList]);
+  const token = useMemo<FormDataField['token']>(() => {
+    return data.token;
+  }, [data]);
 
   const tokenIcon = useMemo(() => {
-    const symbol = token?.token.symbol.toLowerCase();
+    const symbol = token?.symbol.toLowerCase();
     const icon = symbol && Object.prototype.hasOwnProperty.call(tokenIcons, symbol!) ? tokenIcons[symbol] : 'token.svg';
     return `/tokens/${icon}`;
   }, [token]);
 
   const tokenName = useMemo(() => {
-    return token?.token?.name;
+    return token?.name ? token.name : '';
   }, [token]);
 
   const tokenBalance = useMemo(() => {
     if (token) {
-      const balance = token.balance?.uiAmount ?? '';
-      return balance ? balance : '0';
+      const id = tokensList.findIndex(i => i.token.address === token.address);
+      if (id > -1) {
+        const balance = tokensList[id].balance?.uiAmount ?? 0;
+        return balance ? balance : 0;
+      }
     }
-    return `0`;
-  }, [data, token, loading]);
+    return 0;
+  }, [tokensList, token, loading]);
+
+  const maxAmount = useMemo(() => {
+    return tokenBalance;
+  }, [tokenBalance]);
 
   const handleOpenModal = (): void => {
     setOpenModal(true);
@@ -64,7 +65,7 @@ export const TokenField = (props: Props) => {
   const handleCloseModal = (token?: CTokenBalance): void => {
     if (token) {
       const amount = data.amount ? new Big(new Big(data.amount).toFixed(token.token.decimals)).toString() : '';
-      setTokenData(type, { amount, token: token.token.symbol });
+      setTokenData(type, { amount, token: token.token });
     }
     setOpenModal(false);
   };
@@ -103,14 +104,14 @@ export const TokenField = (props: Props) => {
           {loading && <div className="absolute right-[-18px] top-[9px] animate-spin">
             <img src="/assets/icons/loading.svg" width="15px" height="15px" alt="" />
           </div>}
-          <AmountInput decimalsLimit={token?.token?.decimals} onValueChange={handleInput}
+          <AmountInput decimalsLimit={token?.decimals} onValueChange={handleInput}
                        value={data.amount} placeholder="0.00" disabled={disabled}
                        className={`transition-all ${loading ? 'opacity-75' : ''}`}
                        intlConfig={{ locale: 'en-UA' }} />
         </div>
       </div>
-      <TokensModal excludedTokens={[excludedToken]} tokensList={tokensList} openModal={openModal}
-                   closeModal={handleCloseModal} updateTokenBalance={updateTokenBalance} />
+      <TokensModal excludedTokens={[excludedToken?.symbol!]} tokensList={tokensList}
+                   openModal={openModal} closeModal={handleCloseModal} />
     </>
   );
 };

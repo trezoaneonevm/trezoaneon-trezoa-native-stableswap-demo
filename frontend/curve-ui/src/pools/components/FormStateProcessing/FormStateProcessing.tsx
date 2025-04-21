@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { delay, log, logJson } from '@neonevm/solana-sign';
 import { useWallet } from '@solana/wallet-adapter-react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
-import { SwapState } from '../../../swap/components';
 import { FormState } from '../../../models';
 import { FormError } from '../FormError/FormError.tsx';
+import { SwapState } from '../SwapState/SwapState.tsx';
 
 const DURATION = 3e5;
 const DELAY = 1e3;

@@ -2,7 +2,7 @@ import { delay } from '@neonevm/solana-sign';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { CTokenBalance, TokensListResponse, TransactionResponse } from '../../../models';
-import { lastAridropTransactionState } from '../../../api/tokens';
+import { lastAridropTransactionState } from '../../../api';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { PROXY_ENV } from '../../../environments';
 import { tokenIcons } from '../../../data';
@@ -112,7 +112,7 @@ function TokenItem({ token, tokenSelect, tokenAirdrop }: {
 
   return (
     <div className="flex flex-col gap-[6px] w-full">
-      <div className='flex items-center flex-row gap-[6px] w-full'>
+      <div className="flex items-center flex-row gap-[6px] w-full">
         <button type="button" className="token-item" onClick={handleSelect} disabled={loading}>
           <div className="token-content">
             <div className="token-icon">
@@ -123,7 +123,8 @@ function TokenItem({ token, tokenSelect, tokenAirdrop }: {
           <div className="token-amount">{tokenBalance}</div>
         </button>
         {showAirdrop &&
-          <button type="button" className="button-airdrop" onClick={handleAirdrop} disabled={loading}
+          <button type="button" className="button-airdrop" onClick={handleAirdrop}
+                  disabled={loading}
                   title="Request tokens">
             {state === 'none' && <img src="/assets/icons/gift.svg" alt="Gift..." />}
             {state === 'loading' && <div className="animate-spin">
@@ -135,7 +136,8 @@ function TokenItem({ token, tokenSelect, tokenAirdrop }: {
       </div>
 
       {showAirdrop &&
-        <button type="button" className={`notification ${warningClass} w-full`} onClick={handleAirdrop}
+        <button type="button" className={`notification ${warningClass} w-full`}
+                onClick={handleAirdrop}
                 disabled={loading}>
           <div className="icon">
             <img src={icon} alt="Gift..." />
