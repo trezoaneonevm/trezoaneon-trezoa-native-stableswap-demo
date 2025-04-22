@@ -1,15 +1,13 @@
 import { NeonAddress } from '@neonevm/solana-sign';
-import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
-import { formatUnits, isAddress } from 'ethers';
+import { formatUnits } from 'ethers';
 import { useMemo } from 'react';
-import { getPoolInfo } from '../../../api';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { addresses } from '../../../data';
-import { PoolTokensResponse } from '../../../models';
 import { PoolCoins } from '../PoolCoins/PoolCoins';
 import { Address } from '../Address/Address';
 import './PoolItem.css';
+import { poolService } from '../../services/pool.service.ts';
 
 interface Props {
   id: number;
@@ -20,20 +18,15 @@ export function PoolItem(props: Props) {
   const { pool } = props;
   const { provider } = useProxyConnection();
   const navigate = useNavigate();
+  const { stableSwapFactory } = addresses.contracts;
 
-  const { data: poolInfo, isFetching } = useQuery<PoolTokensResponse>({
-    queryKey: [`pool.${pool}`, pool, provider],
-    queryFn: () => {
-      const { stableSwapFactory } = addresses.contracts;
-      return getPoolInfo(provider, stableSwapFactory, pool);
-    },
-    enabled: !!provider && isAddress(pool)
-  });
+  const { data: poolInfo, isFetching } = poolService.poolInfo(provider, stableSwapFactory, pool!);
+
+  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
 
   const poolAmounts = useMemo<string[]>(() => {
     const result: string[] = [];
-    if (poolInfo) {
-      const { tokens } = addresses;
+    if (poolInfo && tokens.length > 0) {
       const { balances, coins, fees } = poolInfo;
       for (let i = 0; i < coins.length; i++) {
         const coin = coins[i];
@@ -48,7 +41,7 @@ export function PoolItem(props: Props) {
       }
     }
     return result;
-  }, [poolInfo]);
+  }, [poolInfo, tokens]);
 
   const openPool = () => {
     navigate(`/pools/${pool}`);
@@ -58,8 +51,8 @@ export function PoolItem(props: Props) {
     {!poolInfo && isFetching ?
       <div className="pool-loading"></div> :
       <div className="pool-item rounded" onClick={openPool}>
-        <div className="coins">
-          <PoolCoins coins={poolInfo?.coins!} />
+        <div className="pool-coins">
+          <PoolCoins coins={poolInfo?.coins!} tokens={tokens} />
         </div>
         <div className="pool-info">
           <h4 className="pool-title">

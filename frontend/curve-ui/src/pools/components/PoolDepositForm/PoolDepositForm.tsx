@@ -43,6 +43,8 @@ export function PoolDepositForm() {
     refetch: poolInfoUpdate
   } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
 
+  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
+
   const {
     data: balances,
     refetchAll: balancesUpdate
@@ -136,7 +138,7 @@ export function PoolDepositForm() {
         {formData.tokens.map((data, key) =>
           <PoolTokenField key={key} setValue={handleValue} value={data.amount}
                           balance={balances[key]?.amount!} maxAmount={balances[key]?.uiAmount!}
-                          tokenAddress={data.token} />)}
+                          tokenAddress={data.token} tokens={tokens} />)}
       </div>
     </div>
     <FormStateProcessing isValidForm={isValidForm} formStates={formStates} refresh={refresh}

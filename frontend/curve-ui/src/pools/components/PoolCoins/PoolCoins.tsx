@@ -1,16 +1,17 @@
 import { NeonAddress } from '@neonevm/solana-sign';
 import { useEffect, useState } from 'react';
 import { CSPLToken } from '../../../models';
-import { addresses, tokenIcons } from '../../../data';
+import { tokenIcons } from '../../../data';
 import './PoolCoins.css';
 
 interface PoolCoinsProps {
   coins: NeonAddress[];
+  tokens: CSPLToken[];
 }
 
 export function PoolCoins(props: PoolCoinsProps) {
-  const { coins } = props;
-  const [tokens, setTokens] = useState<CSPLToken[]>([]);
+  const { coins, tokens } = props;
+  const [data, setData] = useState<CSPLToken[]>([]);
 
   const tokenIcon = (token: CSPLToken) => {
     const symbol = token.symbol.toLowerCase();
@@ -19,8 +20,7 @@ export function PoolCoins(props: PoolCoinsProps) {
   };
 
   useEffect(() => {
-    if (coins?.length > 0) {
-      const { tokens } = addresses;
+    if (coins?.length > 0 && tokens?.length > 0) {
       const result: CSPLToken[] = [];
       for (const coin of coins) {
         const id = tokens.findIndex(i => i.address === coin);
@@ -28,11 +28,13 @@ export function PoolCoins(props: PoolCoinsProps) {
           result.push(tokens[id]);
         }
       }
-      setTokens(result);
+      setData(result);
     }
-  }, [coins]);
+  }, [coins, tokens]);
 
-  return <div className='coin-icons'>
-    {tokens.map((t, k) => <img src={tokenIcon(t)} alt={t.symbol} title={t.name} key={k} className='coin-icon' width="24px" height="24px"  />)}
+  return <div className="coin-icons">
+    {data.map((t, k) =>
+      <img src={tokenIcon(t)} alt={t.symbol} title={t.name} key={k} className="coin-icon"
+           width="24px" height="24px" />)}
   </div>;
 }

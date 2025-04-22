@@ -8,16 +8,18 @@ import {
   NO_CHILD_INDEX,
   ScheduledTransaction
 } from '@neonevm/solana-sign';
-import { Contract, JsonRpcProvider } from 'ethers';
-import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../data';
+import { Contract, ethers, JsonRpcProvider } from 'ethers';
+import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi, erc20ForSplAbi } from '../data';
 import {
   CreatePoolParams,
+  CSPLToken,
   PoolInfo,
   PoolTokensResponse,
   StableSwapPoolFormData,
   SwapTokensResponse,
   TransactionGas
 } from '../models';
+import bs58 from 'bs58';
 
 export async function getPoolList(provider: JsonRpcProvider, stableSwapFactory: NeonAddress): Promise<NeonAddress[]> {
   const stableSwapFactoryContract = new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
@@ -27,6 +29,25 @@ export async function getPoolList(provider: JsonRpcProvider, stableSwapFactory: 
     poolsReq.push(stableSwapFactoryContract.pool_list(i));
   }
   return Promise.all(poolsReq);
+}
+
+export async function getTokenInfo(provider: JsonRpcProvider, tokenAddress: NeonAddress): Promise<CSPLToken> {
+  const token = new Contract(tokenAddress, erc20ForSplAbi, provider);
+  const [
+    tokenName,
+    tokenSymbol,
+    tokenDecimals,
+    tokenMint
+  ] = await Promise.all([token.name(), token.symbol(), token.decimals(), token.tokenMint()]);
+  const address_spl = bs58.encode(ethers.getBytes(tokenMint));
+
+  return {
+    address: tokenAddress,
+    address_spl: address_spl,
+    name: tokenName,
+    symbol: tokenSymbol,
+    decimals: Number(tokenDecimals)
+  };
 }
 
 export async function getPoolInfo(provider: JsonRpcProvider, stableSwapFactory: NeonAddress, stableSwapPool: NeonAddress): Promise<PoolTokensResponse> {

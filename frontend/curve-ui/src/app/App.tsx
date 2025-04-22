@@ -39,6 +39,7 @@ function App() {
             <Route path={``} element={<Navigate to={`deposit`} replace={true} />} />
           </Route>
           <Route path={`/`} element={<Navigate to={`/pools`} replace={true} />} />
+          <Route path={`/swap`} element={<Navigate to={`/pools`} replace={true} />} />
         </Routes>
       </Layout>
     </BrowserRouter>

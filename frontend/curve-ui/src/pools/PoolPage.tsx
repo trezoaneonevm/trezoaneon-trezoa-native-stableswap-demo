@@ -19,10 +19,11 @@ export default function PoolPage(): JSX.Element {
     isLoading
   } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
 
+  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
+
   const poolTokens = useMemo<PoolTokenFeeInfo[]>(() => {
     const result: PoolTokenFeeInfo[] = [];
-    if (poolInfo) {
-      const { tokens } = addresses;
+    if (poolInfo && tokens.length > 0) {
       const { balances, coins, fees } = poolInfo;
       for (let i = 0; i < coins.length; i++) {
         const coin = coins[i];
@@ -40,7 +41,7 @@ export default function PoolPage(): JSX.Element {
       }
     }
     return result;
-  }, [poolInfo]);
+  }, [poolInfo, tokens]);
 
   return <div className={'flex flex-col gap-[12px]'}>
     <div className={'pool-page-item'}>

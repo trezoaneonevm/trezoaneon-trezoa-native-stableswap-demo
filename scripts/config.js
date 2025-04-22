@@ -9,8 +9,15 @@ module.exports = {
       { "key": "token_a", "name": "Token A", "symbol": "A", "decimals": 9, "supply": 1000, "initial_liquidity": 500, "swap_amount_in": 72, "swap_amount_out": 160.730017725, "additional_liquidity": 150, "remove_liquidity_imbalance": 35, "remove_liquidity_one": 51 },
       { "key": "token_b", "name": "Token B", "symbol": "B", "decimals": 6, "supply": 650, "initial_liquidity": 250, "swap_amount_in": 135, "swap_amount_out": 34.821374, "additional_liquidity": 97, "remove_liquidity_imbalance": 2, "remove_liquidity_one": 29 },
       { "key": "token_c", "name": "Token C", "symbol": "C", "decimals": 3, "supply": 12000, "initial_liquidity": 8000, "swap_amount_in": 921, "swap_amount_out": 792.696, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+      { "key": "f_usdt", "name": "fUSDT (Curve Demo)", "symbol": "fUSDT", "decimals": 6, "supply": 12000, "initial_liquidity": 8000, "swap_amount_in": 650, "swap_amount_out": 160.730017725, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+      { "key": "f_usdc", "name": "fUSDC (Curve Demo)", "symbol": "fUSDC", "decimals": 6, "supply": 12000, "initial_liquidity": 6000, "swap_amount_in": 740, "swap_amount_out": 792.696, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+      { "key": "f_wsol", "name": "fwSOL (Curve Demo)", "symbol": "fwSOL", "decimals": 9, "supply": 12000, "initial_liquidity": 1000, "swap_amount_in": 100, "swap_amount_out": 792.696, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
     ],
-    neondevnet: [],
+    neondevnet: [
+      { "key": "f_usdt", "name": "fUSDT (Curve Demo)", "symbol": "fUSDT", "decimals": 6, "supply": 12000, "initial_liquidity": 8000, "swap_amount_in": 650, "swap_amount_out": 160.730017725, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+      { "key": "f_usdc", "name": "fUSDC (Curve Demo)", "symbol": "fUSDC", "decimals": 6, "supply": 12000, "initial_liquidity": 6000, "swap_amount_in": 740, "swap_amount_out": 792.696, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+      { "key": "f_wsol", "name": "fwSOL (Curve Demo)", "symbol": "fwSOL", "decimals": 9, "supply": 12000, "initial_liquidity": 1000, "swap_amount_in": 100, "swap_amount_out": 792.696, "additional_liquidity": 2218, "remove_liquidity_imbalance": 754, "remove_liquidity_one": 14 },
+    ],
     neonmainnet: [],
   },
   stableSwapPlainPoolPresets: {
@@ -53,6 +60,21 @@ module.exports = {
   },
   token_c: {
     curvestand:  "0x6fEddBa08ec5c86A6Ad252129fB584ea60C1F225",
+    neondevnet: "",
+    neonmainnet: "",
+  },
+  f_usdt: {
+    curvestand:  "0x21D45B83Ee35e9C95d3Ebd382d2A993555C5f11a",
+    neondevnet: "",
+    neonmainnet: "",
+  },
+  f_usdc: {
+    curvestand:  "0xD86Bb5E0e56c6ce2A16A9F4D50fA6178802d4a01",
+    neondevnet: "",
+    neonmainnet: "",
+  },
+  f_wsol: {
+    curvestand:  "0xc854E38fCd4efDE0e8B8F2B6F2769E87C976C333",
     neondevnet: "",
     neonmainnet: "",
   },

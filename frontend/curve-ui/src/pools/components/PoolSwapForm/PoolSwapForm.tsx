@@ -48,7 +48,6 @@ export function PoolSwapForm() {
   const { connected, publicKey } = useWallet();
   const { connection } = useConnection();
   const { poolAddress } = useParams();
-  const { tokens } = addresses;
   const { stableSwapFactory } = addresses.contracts;
   const {
     solanaUser,
@@ -85,6 +84,8 @@ export function PoolSwapForm() {
     data: poolInfo,
     refetch: poolInfoUpdate
   } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+
+  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
 
   const getBalance = async (addresses: NeonAddress[]): Promise<CTokenBalance[]> => {
     const result: CTokenBalance[] = [];
@@ -236,15 +237,17 @@ export function PoolSwapForm() {
   }, [formData.from.amount, tokenFromTo, provider, poolTokens]);
 
   useEffect(() => {
-    if (tokens.length > 1) {
-      const [tokenFrom, tokenTo] = tokens;
+    if (tokens.length > 1 && poolTokens.length > 1) {
+      const [addressFrom, addressTo] = poolTokens;
+      const tokenFrom = tokens.find(t => t.address === addressFrom) ?? null;
+      const tokenTo = tokens.find(t => t.address === addressTo) ?? null;
       setFormData(prevData => ({
         ...prevData,
         from: { token: tokenFrom, amount: '' },
         to: { token: tokenTo, amount: '' }
       }));
     }
-  }, [tokens]);
+  }, [tokens, poolTokens]);
 
   const refresh = async () => {
     poolInfoUpdate();

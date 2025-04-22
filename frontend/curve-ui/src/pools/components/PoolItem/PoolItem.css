@@ -22,3 +22,6 @@
 .pool-amounts {
   @apply flex flex-col gap-[1px] items-end text-[11px];
 }
+.pool-coins {
+  @apply flex flex-row min-w-[64px] items-center justify-center;
+}

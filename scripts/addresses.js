@@ -15,7 +15,10 @@ async function main(env = 'curvestand') {
   const tokens = [
     await erc20ForSPLToken('token_a', env),
     await erc20ForSPLToken('token_b', env),
-    await erc20ForSPLToken('token_c', env)
+    await erc20ForSPLToken('token_c', env),
+    await erc20ForSPLToken('f_usdt', env),
+    await erc20ForSPLToken('f_usdc', env),
+    await erc20ForSPLToken('f_wsol', env),
   ];
 
   result.contracts = contracts;

@@ -2,12 +2,14 @@ import { NeonAddress } from '@neonevm/solana-sign';
 import { formatUnits } from 'ethers';
 import { useMemo } from 'react';
 import AmountInput from 'react-currency-input-field';
-import { addresses, tokenIcons } from '../../../data';
+import { tokenIcons } from '../../../data';
 import './PoolTokenField.css';
+import { CSPLToken } from '../../../models';
 
 type Props = {
   value: string;
   tokenAddress: NeonAddress;
+  tokens: CSPLToken[];
   balance?: number | string;
   maxAmount?: number | bigint;
   disabled?: boolean;
@@ -16,15 +18,23 @@ type Props = {
 };
 
 export const PoolTokenField = (props: Props) => {
-  const { value, tokenAddress, balance, maxAmount, setValue, disabled = false, loading } = props;
+  const {
+    value,
+    tokenAddress,
+    balance,
+    maxAmount,
+    setValue,
+    disabled = false,
+    loading,
+    tokens
+  } = props;
 
   const token = useMemo(() => {
-    const { tokens } = addresses;
     const id = tokens.findIndex(i => i.address === tokenAddress);
     if (id > -1) {
       return tokens[id];
     }
-  }, [tokenAddress]);
+  }, [tokenAddress, tokens]);
 
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol?.toLowerCase();

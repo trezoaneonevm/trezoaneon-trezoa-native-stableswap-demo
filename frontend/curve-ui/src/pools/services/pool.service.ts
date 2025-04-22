@@ -5,11 +5,12 @@ import { isAddress, JsonRpcProvider } from 'ethers';
 import { addresses } from '../../data';
 import { getTokenBalance } from '../../utils';
 import { CSPLToken, PoolTokensResponse } from '../../models';
-import { getPoolInfo, getPoolList } from '../../api';
+import { getPoolInfo, getPoolList, getTokenInfo } from '../../api';
 
 export const enum PoolServiceKey {
   walletBalances = 'walletBalances',
   pool = 'pool',
+  tokens = 'tokens',
 }
 
 export class PoolService {
@@ -49,6 +50,32 @@ export class PoolService {
           isPending: results.some((result) => result.isPending),
           refetchAll: results.map(result => result.refetch)
         };
+      }
+    });
+  }
+
+  tokens(provider: JsonRpcProvider, tokenAddresses: NeonAddress[]) {
+    return useQueries({
+      queries: tokenAddresses.map(address => ({
+        queryKey: ['tokens', address],
+        queryFn: () => {
+          const id = addresses.tokens.findIndex(i => i.address === address);
+          if (id > -1) {
+            return addresses.tokens[id];
+          }
+          return getTokenInfo(provider, address);
+        },
+        enabled: !!provider && !!address
+      })),
+      combine(results) {
+        const data = [];
+        const isPending = results.some((result) => result.isPending);
+        for (const result of results) {
+          if (result.data) {
+            data.push(result.data);
+          }
+        }
+        return { data, isPending };
       }
     });
   }

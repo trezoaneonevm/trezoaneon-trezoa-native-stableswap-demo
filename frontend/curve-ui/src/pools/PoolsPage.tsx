@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import { addresses } from '../data';
 import { useProxyConnection } from '../wallet/ProxyConnection';
 import { PoolItem } from './components/PoolItem/PoolItem';
+import { poolService } from './services/pool.service';
 import './PoolsPage.css';
-import { poolService } from './services/pool.service.ts';
 
 export default function PoolsPage() {
   const { provider } = useProxyConnection();
