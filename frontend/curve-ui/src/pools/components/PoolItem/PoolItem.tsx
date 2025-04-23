@@ -3,26 +3,25 @@ import { useNavigate } from 'react-router';
 import { formatUnits } from 'ethers';
 import { useMemo } from 'react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
-import { addresses } from '../../../data';
 import { PoolCoins } from '../PoolCoins/PoolCoins';
 import { Address } from '../Address/Address';
 import './PoolItem.css';
 import { poolService } from '../../services/pool.service.ts';
 
 interface Props {
-  id: number;
-  pool: NeonAddress;
+  poolAddress: NeonAddress;
 }
 
 export function PoolItem(props: Props) {
-  const { pool } = props;
+  const { poolAddress } = props;
   const { provider } = useProxyConnection();
   const navigate = useNavigate();
-  const { stableSwapFactory } = addresses.contracts;
 
-  const { data: poolInfo, isFetching } = poolService.poolInfo(provider, stableSwapFactory, pool!);
+  const { data: addresses } = poolService.addresses();
 
-  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
+  const { data: poolInfo, isFetching } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
+
+  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const poolAmounts = useMemo<string[]>(() => {
     const result: string[] = [];
@@ -44,7 +43,7 @@ export function PoolItem(props: Props) {
   }, [poolInfo, tokens]);
 
   const openPool = () => {
-    navigate(`/pools/${pool}`);
+    navigate(`/pools/${poolAddress}`);
   };
 
   return <>
@@ -57,7 +56,7 @@ export function PoolItem(props: Props) {
         <div className="pool-info">
           <h4 className="pool-title">
             <span>{poolInfo?.pool.name}</span>
-            <Address address={pool} name={poolInfo?.pool.name} className={'text-[13px]'} />
+            <Address address={poolAddress} name={poolInfo?.pool.name} className={'text-[13px]'} />
           </h4>
           <p className="pool-symbol">{poolInfo?.pool.symbol}</p>
         </div>

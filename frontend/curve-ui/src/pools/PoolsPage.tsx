@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { addresses } from '../data';
 import { useProxyConnection } from '../wallet/ProxyConnection';
 import { PoolItem } from './components/PoolItem/PoolItem';
 import { poolService } from './services/pool.service';
@@ -7,9 +6,9 @@ import './PoolsPage.css';
 
 export default function PoolsPage() {
   const { provider } = useProxyConnection();
-  const { contracts: { stableSwapFactory } } = addresses;
 
-  const { data: poolsList, isFetching } = poolService.pools(provider, stableSwapFactory);
+  const { data: addresses } = poolService.addresses();
+  const { data: poolsList, isFetching } = poolService.pools(provider, addresses?.contracts.stableSwapFactory!);
 
   return <div className="mx-auto w-full max-w-[900px]">
     <div className="flex flex-row w-full gap-[10px] justify-between mb-[20px]">
@@ -24,7 +23,7 @@ export default function PoolsPage() {
       </div>
     </div>
     <div className="flex flex-col gap-[3px] bg-[#161B26] p-[10px] rounded min-h-[70px] relative">
-      {poolsList.map((pool, key) => <PoolItem key={key} id={key} pool={pool} />)}
+      {poolsList.map((address, key) => <PoolItem key={key} poolAddress={address} />)}
     </div>
   </div>;
 }

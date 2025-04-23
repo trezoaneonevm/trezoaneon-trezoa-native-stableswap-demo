@@ -5,13 +5,13 @@ import AmountInput from 'react-currency-input-field';
 import { tokenIcons } from '../../../data';
 import './PoolTokenField.css';
 import { CSPLToken } from '../../../models';
+import { poolService } from '../../services/pool.service.ts';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 
 type Props = {
   value: string;
   tokenAddress: NeonAddress;
   tokens: CSPLToken[];
-  balance?: number | string;
-  maxAmount?: number | bigint;
   disabled?: boolean;
   loading?: boolean;
   setValue(token: NeonAddress, value: string): void;
@@ -21,13 +21,14 @@ export const PoolTokenField = (props: Props) => {
   const {
     value,
     tokenAddress,
-    balance,
-    maxAmount,
     setValue,
     disabled = false,
     loading,
     tokens
   } = props;
+
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
 
   const token = useMemo(() => {
     const id = tokens.findIndex(i => i.address === tokenAddress);
@@ -35,6 +36,8 @@ export const PoolTokenField = (props: Props) => {
       return tokens[id];
     }
   }, [tokenAddress, tokens]);
+
+  const { data: balance } = poolService.tokenBalance(connection, publicKey!, token!);
 
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol?.toLowerCase();
@@ -44,10 +47,15 @@ export const PoolTokenField = (props: Props) => {
 
   const tokenBalance = useMemo(() => {
     if (balance && token) {
-      return `Available: ${formatUnits(balance, token?.decimals)} ${token?.symbol}`;
+      const { amount, decimals } = balance;
+      return `Available: ${formatUnits(amount, decimals)} ${token?.symbol}`;
     }
     return `Available: 0.0 ${token?.symbol}`;
   }, [token, balance]);
+
+  const maxAmount = useMemo(() => {
+    return balance && balance.uiAmount ? balance.uiAmount : 0;
+  }, [balance]);
 
   const handleInput = (amount: string | undefined): void => {
     if (setValue) {

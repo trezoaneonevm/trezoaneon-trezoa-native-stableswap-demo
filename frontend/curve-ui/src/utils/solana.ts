@@ -26,7 +26,7 @@ import {
 import { hexlify, parseUnits, zeroPadValue } from 'ethers';
 import { CSPLToken } from '../models';
 
-export async function getTokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken): Promise<TokenAmount | undefined> {
+export async function getTokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken): Promise<TokenAmount> {
   if (publicKey) {
     try {
       const tokenMint = new PublicKey(token.address_spl);
@@ -37,7 +37,7 @@ export async function getTokenBalance(connection: Connection, publicKey: PublicK
       log(e?.message);
     }
   }
-  return undefined;
+  return { amount: '0', decimals: 9, uiAmount: 0, uiAmountString: '0' };
 }
 
 export async function sendSolanaTransaction(connection: Connection, transaction: Transaction, signers: Signer[],

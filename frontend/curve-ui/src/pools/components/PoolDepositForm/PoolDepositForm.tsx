@@ -16,7 +16,6 @@ import {
   PoolDepositFormData,
   SwapTokensResponse
 } from '../../../models';
-import { addresses } from '../../../data';
 import {
   addLiquidityData,
   approveLiquidityData,
@@ -36,19 +35,15 @@ export function PoolDepositForm() {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
   const [formData, setFormData] = useState<PoolDepositFormData>({ tokens: [] });
-  const { contracts: { stableSwapFactory } } = addresses;
+
+  const { data: addresses } = poolService.addresses();
 
   const {
     data: poolInfo,
     refetch: poolInfoUpdate
-  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
-  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
-
-  const {
-    data: balances,
-    refetchAll: balancesUpdate
-  } = poolService.tokenBalances(connection, publicKey!, formData.tokens.map(t => t.token));
+  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const isValidForm = useMemo(() => {
     return !solanaUser || formData.tokens.some(token => token.amount.length === 0);
@@ -74,7 +69,7 @@ export function PoolDepositForm() {
     const instructions: TransactionInstruction[] = [];
     const amounts: bigint[] = [];
     for (const item of formData.tokens) {
-      const token = addresses.tokens.find(i => i.address === item.token);
+      const token = addresses?.tokens.find(i => i.address === item.token);
       if (token) {
         const approveData = approveLiquidityData(provider, token, poolAddress!, solanaUser.neonWallet, item.amount);
         const approveInstruction = await approveTokenV2Instruction(connection, solanaUser, neonEvmProgram, token, item.amount);
@@ -123,13 +118,13 @@ export function PoolDepositForm() {
 
   useEffect(() => {
     if (!publicKey) {
-      queryClient.removeQueries({ queryKey: [PoolServiceKey.walletBalances] });
+      queryClient.removeQueries({ queryKey: [PoolServiceKey.tokenBalance] });
     }
   }, [publicKey]);
 
   async function refresh() {
     await poolInfoUpdate();
-    await Promise.all(balancesUpdate.map(d => d()));
+    await queryClient.refetchQueries({ queryKey: [PoolServiceKey.tokenBalance] })
   }
 
   return <div className="flex flex-col gap-[10px]">
@@ -137,7 +132,6 @@ export function PoolDepositForm() {
       <div className="flex flex-col gap-[10px]">
         {formData.tokens.map((data, key) =>
           <PoolTokenField key={key} setValue={handleValue} value={data.amount}
-                          balance={balances[key]?.amount!} maxAmount={balances[key]?.uiAmount!}
                           tokenAddress={data.token} tokens={tokens} />)}
       </div>
     </div>

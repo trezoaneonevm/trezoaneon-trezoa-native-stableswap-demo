@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { PoolTokenFeeInfo } from '../../../models';
 import { tokenIcons } from '../../../data';
+import { Address } from '../Address/Address';
 import './PoolTokenFee.css';
-import { Address } from '../Address/Address.tsx';
 
 export function PoolTokenFee(props: { token: PoolTokenFeeInfo }) {
   const { token } = props;

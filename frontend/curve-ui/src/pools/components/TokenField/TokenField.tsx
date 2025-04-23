@@ -1,8 +1,10 @@
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { useMemo, useState } from 'react';
 import AmountInput from 'react-currency-input-field';
 import { Big } from 'big.js';
 import { tokenIcons } from '../../../data';
-import { CSPLToken, CTokenBalance } from '../../../models';
+import { CSPLToken } from '../../../models';
+import { poolService } from '../../services/pool.service';
 import { TokensModal } from '../TokensModal/TokensModal';
 import './TokenField.css';
 
@@ -15,7 +17,7 @@ type Props = {
   data: FormDataField;
   type: 'from' | 'to';
   label: string;
-  tokensList: CTokenBalance[];
+  tokensList: CSPLToken[];
   excludedToken: FormDataField['token'];
   disabled?: boolean;
   loading?: boolean;
@@ -28,10 +30,14 @@ export const TokenField = (props: Props) => {
     label, setTokenData, disabled = false, loading
   } = props;
   const [openModal, setOpenModal] = useState(false);
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
 
   const token = useMemo<FormDataField['token']>(() => {
     return data.token;
   }, [data]);
+
+  const { data: balance } = poolService.tokenBalance(connection, publicKey!, token!);
 
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol.toLowerCase();
@@ -44,15 +50,12 @@ export const TokenField = (props: Props) => {
   }, [token]);
 
   const tokenBalance = useMemo(() => {
-    if (token) {
-      const id = tokensList.findIndex(i => i.token.address === token.address);
-      if (id > -1) {
-        const balance = tokensList[id].balance?.uiAmount ?? 0;
-        return balance ? balance : 0;
-      }
+    if (balance) {
+      const amount = balance?.uiAmount ?? 0;
+      return amount ? amount : 0;
     }
     return 0;
-  }, [tokensList, token, loading]);
+  }, [balance]);
 
   const maxAmount = useMemo(() => {
     return tokenBalance;
@@ -62,10 +65,10 @@ export const TokenField = (props: Props) => {
     setOpenModal(true);
   };
 
-  const handleCloseModal = (token?: CTokenBalance): void => {
+  const handleCloseModal = (token?: CSPLToken): void => {
     if (token) {
-      const amount = data.amount ? new Big(new Big(data.amount).toFixed(token.token.decimals)).toString() : '';
-      setTokenData(type, { amount, token: token.token });
+      const amount = data.amount ? new Big(new Big(data.amount).toFixed(token.decimals)).toString() : '';
+      setTokenData(type, { amount, token });
     }
     setOpenModal(false);
   };

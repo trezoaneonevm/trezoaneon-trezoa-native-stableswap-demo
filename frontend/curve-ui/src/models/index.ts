@@ -10,7 +10,7 @@ import {
   SolanaNeonAccount,
   TransactionStatus
 } from '@neonevm/solana-sign';
-import { Connection, PublicKey, TokenAmount, Transaction } from '@solana/web3.js';
+import { Connection, PublicKey, Transaction } from '@solana/web3.js';
 import { Contract, JsonRpcProvider } from 'ethers';
 
 // @ts-ignore
@@ -31,12 +31,6 @@ export interface TokensList {
 
 
 export interface TokensListResponse {
-  swap: {
-    neonTokenTransfer: string;
-    router: string;
-    factory: string;
-    pairs: any;
-  };
   tokensV1: CSPLToken[];
   tokensV2: CSPLToken[];
   airdrop?: string[];
@@ -83,18 +77,6 @@ export interface SwapTokenCommonData {
 }
 
 export type SwapTokenData = Omit<SwapTokenCommonData, 'transactionGas'>;
-
-export interface CTokenBalance {
-  token: CSPLToken;
-  balance?: TokenAmount;
-  neonBalance?: bigint;
-}
-
-export interface UITab {
-  id: number;
-  title: string;
-  disabled: boolean;
-}
 
 export interface SwapTokensResponse {
   scheduledTransaction: Transaction;

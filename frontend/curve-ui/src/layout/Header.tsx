@@ -1,20 +1,17 @@
 import { useMemo } from 'react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { useQuery } from '@tanstack/react-query';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
+import { NavLink } from 'react-router';
 import { Navigate } from './Navigate';
 import './layout.css';
-import { NavLink } from 'react-router';
+import { poolService } from '../pools/services/pool.service.ts';
 
 const Header = () => {
   const { publicKey } = useWallet();
+  const { connection } = useConnection();
 
-  const { data: walletBalance } = useQuery<number>({
-    queryKey: [`walletBalance`, publicKey],
-    enabled: false,
-    staleTime: Infinity
-  });
+  const { data: walletBalance } = poolService.walletBalance(connection, publicKey!);
 
   const balance = useMemo(() => {
     if (walletBalance) {

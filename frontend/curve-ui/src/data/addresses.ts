@@ -27,7 +27,7 @@ export const addresses: TokensList = {
       'name': 'Token C',
       'symbol': 'C',
       'decimals': 3
-    }/*,
+    },
     {
       'address': '0x21D45B83Ee35e9C95d3Ebd382d2A993555C5f11a',
       'address_spl': '3ZRtfV4e5PuWEHgmfPNnR2vA9qBeFUEB5n5PwS6CLK58',
@@ -48,7 +48,7 @@ export const addresses: TokensList = {
       'name': 'fwSOL (Curve Demo)',
       'symbol': 'fwSOL',
       'decimals': 9
-    }*/
+    }
   ],
   'airdrop': [
     'GKQqpLgVF9CbjYD72LHEfypJkpyWemRN41o8DdpKzDSN',

@@ -1,7 +1,6 @@
 import { NavLink, Outlet, useParams } from 'react-router';
 import { formatUnits } from 'ethers';
 import { JSX, useMemo } from 'react';
-import { addresses } from '../data';
 import { useProxyConnection } from '../wallet/ProxyConnection';
 import { PoolTokenFeeInfo } from '../models';
 import { PoolTokenFee } from './components/PoolTokenFee/PoolTokenFee';
@@ -12,14 +11,14 @@ import './PoolPage.css';
 export default function PoolPage(): JSX.Element {
   const { provider } = useProxyConnection();
   const { poolAddress } = useParams();
-  const { contracts: { stableSwapFactory } } = addresses;
+  const { data: addresses } = poolService.addresses();
 
   const {
     data: poolInfo,
     isLoading
-  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
-  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
+  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const poolTokens = useMemo<PoolTokenFeeInfo[]>(() => {
     const result: PoolTokenFeeInfo[] = [];

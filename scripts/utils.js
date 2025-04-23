@@ -194,10 +194,17 @@ async function erc20ForSPLToken(tokenKey, env = 'curvestand', contract = 'ERC20F
   const token = erc20ForSPLMintableContractFactory.attach(config[tokenKey][env]);
 
   const tokenAddress = token.target;
-  const tokenName = await token.name();
-  const tokenSymbol = await token.symbol();
-  const tokenDecimals = await token.decimals();
-  const tokenMint = await token.tokenMint();
+  const [
+    tokenName,
+    tokenSymbol,
+    tokenDecimals,
+    tokenMint
+  ] = await Promise.all([
+    token.name(),
+    token.symbol(),
+    token.decimals(),
+    token.tokenMint()
+  ]);
   const address_spl = bs58.encode(ethers.getBytes(tokenMint));
 
   return {

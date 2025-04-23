@@ -2,7 +2,7 @@ import { PublicKey } from '@solana/web3.js';
 import {
   CSPLToken,
   SolanaEnvironment,
-  TokensListResponse,
+  TokensList,
   TransactionResponse,
   TransactionStateResponse
 } from '../models';
@@ -11,8 +11,8 @@ import { get, post } from '../utils';
 
 const apiUrl = `${AIRDROP_URL}/api/v1`;
 
-export async function getTokensList(env: string): Promise<TokensListResponse> {
-  return get<TokensListResponse>(`${apiUrl}/tokens/${env}`);
+export async function getTokensList(env: string): Promise<TokensList> {
+  return get<TokensList>(`${apiUrl}/tokens/curve/${env}`);
 }
 
 export async function tokenAirdropTransaction(wallet: PublicKey, token: CSPLToken, network: SolanaEnvironment, amount: number): Promise<TransactionResponse> {

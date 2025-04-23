@@ -1,9 +1,7 @@
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { useQuery } from '@tanstack/react-query';
-import { TransactionInstruction } from '@solana/web3.js';
+import { TokenAmount, TransactionInstruction } from '@solana/web3.js';
 import {
   delay,
-  NeonAddress,
   PreparatorySolanaTransaction,
   prepareSolanaInstruction
 } from '@neonevm/solana-sign';
@@ -12,27 +10,25 @@ import { useParams } from 'react-router';
 import { Contract, formatUnits } from 'ethers';
 import {
   CSPLToken,
-  CTokenBalance,
   FormState,
   SwapTokenCommonData,
   SwapTokenData,
   SwapTokensResponse
 } from '../../../models';
 import { useProxyConnection } from '../../../wallet/ProxyConnection.tsx';
-import { addresses, curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
+import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
 import {
   approveTokenTransactionData,
   approveTokenV2Instruction,
   estimateScheduledGas,
   estimateStableSwapAmount,
-  getPoolCoins,
   swapTokensMultipleWithGasFee,
   swapTokenTransactionData
 } from '../../../api';
-import { getTokenBalance } from '../../../utils';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
-import { poolService } from '../../services/pool.service';
-import { TokenField } from '../TokenField/TokenField.tsx';
+import { poolService, PoolServiceKey } from '../../services/pool.service';
+import { TokenField } from '../TokenField/TokenField';
+import { queryClient } from '../../../main.tsx';
 
 interface FormDataField {
   token: CSPLToken | null;
@@ -48,7 +44,6 @@ export function PoolSwapForm() {
   const { connected, publicKey } = useWallet();
   const { connection } = useConnection();
   const { poolAddress } = useParams();
-  const { stableSwapFactory } = addresses.contracts;
   const {
     solanaUser,
     proxyApi,
@@ -57,66 +52,42 @@ export function PoolSwapForm() {
     provider
   } = useProxyConnection();
 
-  const stableSwapFactoryContract = useMemo(() => {
-    return new Contract(stableSwapFactory, curveStableSwapFactoryAbi, provider);
-  }, [provider]);
-
-  const stableSwapPoolContract = useMemo(() => {
-    return new Contract(poolAddress!, curveStableSwapPoolAbi, provider);
-  }, [provider, poolAddress]);
-
   const [fieldLoading, setFieldLoading] = useState<boolean>(false);
   const [formData, setFormData] = useState<PoolSwapFormData>({
     from: { token: null, amount: '' },
     to: { token: null, amount: '' }
   });
 
-  const { data: poolTokens } = useQuery<NeonAddress[]>({
-    queryKey: [`poolTokens`],
-    queryFn: () => {
-      return getPoolCoins(stableSwapFactoryContract, poolAddress!);
-    },
-    enabled: !!poolAddress,
-    initialData: []
-  });
+  const { data: addresses } = poolService.addresses();
+
+  const stableSwapFactoryContract = useMemo(() => {
+    if (addresses) {
+      return new Contract(addresses?.contracts.stableSwapFactory, curveStableSwapFactoryAbi, provider);
+    }
+  }, [provider, addresses]);
+
+  const stableSwapPoolContract = useMemo(() => {
+    return new Contract(poolAddress!, curveStableSwapPoolAbi, provider);
+  }, [provider, poolAddress]);
+
+  const { data: poolTokens } = poolService.poolTokens(stableSwapFactoryContract!, poolAddress!);
 
   const {
     data: poolInfo,
     refetch: poolInfoUpdate
-  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
-  const { data: tokens } = poolService.tokens(provider, poolInfo?.coins ?? []);
-
-  const getBalance = async (addresses: NeonAddress[]): Promise<CTokenBalance[]> => {
-    const result: CTokenBalance[] = [];
-    for (const address of addresses) {
-      const id = tokens.findIndex(i => i.address === address);
-      if (id > -1) {
-        const token = tokens[id];
-        const cTokenBalance: CTokenBalance = { token, balance: undefined };
-        cTokenBalance.balance = await getTokenBalance(connection, publicKey!, token);
-        result.push(cTokenBalance);
-      }
-    }
-    return result;
-  };
-
-  const { data: tokenBalanceList, refetch: updateTokenBalances } = useQuery<CTokenBalance[]>({
-    queryKey: [`tokenBalanceList`, poolTokens],
-    queryFn: () => getBalance(poolTokens),
-    enabled: !!poolTokens,
-    initialData: []
-  });
+  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const formValidation = useMemo((): boolean => {
     const { from, to } = formData;
-    const tokenFrom = tokenBalanceList.find(t => t.token.symbol === formData.from.token?.symbol)!;
     const a = Number(from.amount);
     const b = Number(to.amount);
     const c = [NaN, 0];
-    return !from.amount || !to.amount || c.includes(a) || c.includes(b) || !tokenFrom?.balance?.amount ||
-      Number(from.amount) > Number(tokenFrom?.balance?.uiAmount);
-  }, [formData, tokenBalanceList]);
+    const fromBalance: TokenAmount = queryClient.getQueryData([PoolServiceKey.tokenBalance, from.token])!;
+    return !from.amount || !to.amount || c.includes(a) || c.includes(b) || !fromBalance || !fromBalance?.amount ||
+      Number(from.amount) > Number(fromBalance?.uiAmount);
+  }, [formData]);
 
   const tokenFromTo = useMemo<CSPLToken[]>(() => {
     if (tokens.length) {
@@ -144,7 +115,7 @@ export function PoolSwapForm() {
     console.log(tokenFromTo);
     const amountFrom = Number(formData.from.amount);
     const amountTo = Number(formData.to.amount);
-    const { stableSwapFactory, erc20ForSPLFactory } = addresses.contracts;
+    const { stableSwapFactory, erc20ForSPLFactory } = addresses?.contracts!;
     const params: SwapTokenData = {
       nonce,
       proxyApi,
@@ -160,7 +131,7 @@ export function PoolSwapForm() {
       stableSwapFactory,
       erc20ForSPLFactory,
       stableSwapPoolContract,
-      stableSwapFactoryContract,
+      stableSwapFactoryContract: stableSwapFactoryContract!,
       poolTokens,
       chainId
     };
@@ -251,14 +222,14 @@ export function PoolSwapForm() {
 
   const refresh = async () => {
     poolInfoUpdate();
-    updateTokenBalances();
+    await queryClient.refetchQueries({ queryKey: [PoolServiceKey.tokenBalance] });
   };
 
   return (
     <div className="flex flex-col gap-[10px]">
       <div className="form-group">
         <div className="form-field">
-          <TokenField data={formData.from} tokensList={tokenBalanceList}
+          <TokenField data={formData.from} tokensList={tokens}
                       excludedToken={formData.to.token}
                       setTokenData={handleTokenData}
                       label="From" type="from" />
@@ -270,7 +241,7 @@ export function PoolSwapForm() {
           </button>
         </div>
         <div className="form-field">
-          <TokenField data={formData.to} tokensList={tokenBalanceList}
+          <TokenField data={formData.to} tokensList={tokens}
                       excludedToken={formData.from.token}
                       setTokenData={handleTokenData}
                       loading={fieldLoading}

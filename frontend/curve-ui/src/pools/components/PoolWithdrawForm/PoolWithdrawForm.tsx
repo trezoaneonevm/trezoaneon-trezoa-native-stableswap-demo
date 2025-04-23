@@ -1,11 +1,9 @@
 import { EstimateScheduledTransaction, PreparatorySolanaTransaction } from '@neonevm/solana-sign';
 import { TransactionInstruction } from '@solana/web3.js';
-import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
-import { Contract, formatUnits } from 'ethers';
+import { formatUnits } from 'ethers';
 import { CreatePoolParams, FormState, SwapTokensResponse } from '../../../models';
-import { addresses, curveStableSwapPoolAbi } from '../../../data';
 import {
   createMultipleTransactionWithGasFee,
   estimateScheduledGas,
@@ -18,23 +16,19 @@ import { poolService } from '../../services/pool.service';
 export function PoolWithdrawForm() {
   const { provider, proxyApi, neonEvmProgram, solanaUser, chainId } = useProxyConnection();
   const { poolAddress } = useParams();
-  const { contracts: { stableSwapFactory } } = addresses;
+  const { data: addresses } = poolService.addresses();
 
   const {
     data: poolInfo,
     refetch: poolInfoUpdate
-  } = poolService.poolInfo(provider, stableSwapFactory, poolAddress!);
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
-  const { data: poolBalance, refetch: poolBalanceUpdate } = useQuery({
-    queryKey: ['poolBalance', poolAddress],
-    queryFn: async () => {
-      const poolStableSwapContract = new Contract(poolAddress!, curveStableSwapPoolAbi, provider);
-      return poolStableSwapContract.balanceOf(solanaUser.neonWallet);
-    },
-    enabled: !!poolAddress && !!provider && !!solanaUser
-  });
+  const {
+    data: poolBalance,
+    refetch: poolBalanceUpdate
+  } = poolService.poolBalance(provider, poolAddress!, solanaUser.neonWallet);
 
-  const isValidForm = useMemo(() => !solanaUser || !poolBalance, [!solanaUser, poolBalance]);
+  const isValidForm = useMemo(() => !solanaUser || !poolBalance, [solanaUser, poolBalance]);
 
   const createWithdrawMethod = async (nonce: number): Promise<SwapTokensResponse> => {
     const params: CreatePoolParams = {
@@ -80,7 +74,7 @@ export function PoolWithdrawForm() {
   const refresh = async () => {
     poolInfoUpdate();
     poolBalanceUpdate();
-  }
+  };
 
   return <div className="flex flex-col gap-[10px]">
     <div className="form-group">

@@ -1,31 +1,38 @@
 import { NeonAddress } from '@neonevm/solana-sign';
-import { MouseEvent, useMemo, useState } from 'react';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { formatUnits } from 'ethers';
+import { MouseEvent, useMemo, useState } from 'react';
 import { TokensModal } from '../TokensModal/TokensModal';
 import { tokenIcons } from '../../../data';
-import { CSPLToken, CTokenBalance } from '../../../models';
+import { CSPLToken } from '../../../models';
+import { poolService } from '../../services/pool.service';
 import './PoolTokenSelect.css';
 
 type Props = {
   index: number;
   tokenAddress: NeonAddress;
   tokenAddresses: NeonAddress[];
-  tokensList: CTokenBalance[];
+  tokensList: CSPLToken[];
   tokenSelect(index: number, token: CSPLToken): void;
   tokenDelete(index: number): void;
 };
 
 export const PoolTokenSelect = (props: Props) => {
   const { index, tokenAddress, tokenAddresses, tokensList, tokenSelect, tokenDelete } = props;
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
+
   const [openModal, setOpenModal] = useState(false);
 
   const token = useMemo<CSPLToken | undefined>(() => {
-    const id = tokensList.findIndex(i => i.token.address === tokenAddress);
+    const id = tokensList.findIndex(i => i.address === tokenAddress);
     if (id > -1) {
-      return tokensList[id].token;
+      return tokensList[id];
     }
     return undefined;
   }, [tokensList, tokenAddress]);
+
+  const { data: balance } = poolService.tokenBalance(connection, publicKey!, token!);
 
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol.toLowerCase();
@@ -38,15 +45,12 @@ export const PoolTokenSelect = (props: Props) => {
   }, [token]);
 
   const tokenBalance = useMemo(() => {
-    const id = tokensList.findIndex(i => i.token.address === tokenAddress);
-    if (id > -1) {
-      if (tokensList[id].balance) {
-        const { amount, decimals } = tokensList[id].balance;
-        return formatUnits(amount, decimals);
-      }
+    if (balance) {
+      const { amount, decimals } = balance;
+      return formatUnits(amount, decimals);
     }
     return '';
-  }, [tokensList, tokenAddress]);
+  }, [balance]);
 
   const handleOpenModal = (): void => {
     setOpenModal(true);
@@ -57,10 +61,10 @@ export const PoolTokenSelect = (props: Props) => {
     tokenDelete(index);
   };
 
-  const handleCloseModal = (token?: CTokenBalance): void => {
+  const handleCloseModal = (token?: CSPLToken): void => {
     setOpenModal(false);
     if (token) {
-      tokenSelect(index, token.token);
+      tokenSelect(index, token);
     }
   };
 

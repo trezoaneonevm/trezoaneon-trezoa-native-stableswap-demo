@@ -25,21 +25,24 @@ async function main() {
   const tokenKeys = [
     'token_a',
     'token_b',
-    'token_c'
+    'token_c',
+    'f_usdt',
+    'f_usdc',
+    'f_wsol',
   ];
 
   for (const key of tokenKeys) {
     const token = await erc20ForSPLToken(key);
-    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 100000);
+    await transferERC20TokenToBankAccount(connection, solanaWallet, deployer, token, 1000000);
   }
 
   const memberWallets = JSON.parse(process.env.TEST_SOLANA_WALLETS);
-  for (const member of memberWallets) {
+  for (const member of  []/*memberWallets*/) {
     const memberWallet = new PublicKey(member);
     for (const key of tokenKeys) {
       const token = await erc20ForSPLToken(key);
       await transferSolToMemberWallet(connection, memberWallet, 1);
-      await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 1000);
+      // await transferTokenToMemberWallet(connection, solanaWallet, memberWallet, token, 1);
     }
   }
 }

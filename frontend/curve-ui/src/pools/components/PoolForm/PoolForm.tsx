@@ -1,24 +1,20 @@
 import { ChangeEvent, FC, useEffect, useMemo, useState } from 'react';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { useQuery } from '@tanstack/react-query';
 import { EstimateScheduledTransaction, PreparatorySolanaTransaction } from '@neonevm/solana-sign';
 import {
   CreatePoolParams,
   CSPLToken,
-  CTokenBalance,
   FormState,
   StableSwapPoolFormData,
   SwapTokensResponse,
   TransactionGas
 } from '../../../models';
-import { addresses } from '../../../data';
-import { getTokenBalance } from '../../../utils';
 import { PoolTokenSelect } from '../PoolTokenSelect/PoolTokenSelect';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { estimateScheduledGas } from '../../../api';
+import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
 import '../../../styles/forms.css';
 import './PoolForm.css';
-import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing.tsx';
+import { poolService } from '../../services/pool.service.ts';
 
 export interface StableSwapPoolFormProps {
   dataMethod(data: StableSwapPoolFormData): Promise<EstimateScheduledTransaction[]>;
@@ -27,8 +23,6 @@ export interface StableSwapPoolFormProps {
 }
 
 export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod }) => {
-  const { connection } = useConnection();
-  const { publicKey } = useWallet();
   const {
     solanaUser,
     proxyApi,
@@ -46,15 +40,7 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     implementation_idx: 0
   });
 
-  const getBalance = async (): Promise<CTokenBalance[]> => {
-    const tokens: CTokenBalance[] = [];
-    for (const token of tokensList) {
-      const cTokenBalance: CTokenBalance = { token, balance: undefined };
-      cTokenBalance.balance = await getTokenBalance(connection, publicKey!, token);
-      tokens.push(cTokenBalance);
-    }
-    return tokens;
-  };
+  const { data: addresses } = poolService.addresses();
 
   const tokensList = useMemo<CSPLToken[]>(() => {
     if (addresses) {
@@ -62,12 +48,6 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
     }
     return [];
   }, [addresses]);
-
-  const { data: tokenBalanceList } = useQuery<CTokenBalance[]>({
-    queryKey: [`tokenBalanceList`, tokensList],
-    queryFn: () => getBalance(),
-    initialData: []
-  });
 
   const isValidForm = useMemo<boolean>(() => {
     const { name, symbol, tokens, amplification, fee } = formData;
@@ -83,6 +63,7 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
 
   const tokenSelect = (index: number, token: CSPLToken): void => {
     const { tokens } = formData;
+    console.log(index, token, formData);
     tokens[index] = token.address;
     setFormData({ ...formData, tokens: [...tokens] });
   };
@@ -136,11 +117,11 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
   }, [formData]);
 
   useEffect(() => {
-    if (tokenBalanceList.length > 0) {
-      const [one, two] = tokenBalanceList;
-      setFormData({ ...formData, ['tokens']: [one.token.address, two.token.address] });
+    if (tokensList.length > 0) {
+      const [one, two] = tokensList;
+      setFormData({ ...formData, ['tokens']: [one.address, two.address] });
     }
-  }, [tokenBalanceList]);
+  }, [tokensList]);
 
   return <div className="flex flex-col gap-[10px]">
     <div className="form-group flex flex-row gap-[10px]">
@@ -168,7 +149,7 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
         {formData.tokens.map((token, index) => (
           <PoolTokenSelect key={index} tokenAddress={token} tokenAddresses={formData.tokens}
                            index={index}
-                           tokensList={tokenBalanceList} tokenSelect={tokenSelect}
+                           tokensList={tokensList} tokenSelect={tokenSelect}
                            tokenDelete={tokenDelete} />
         ))}
         {formData.tokens.length === 0 &&
