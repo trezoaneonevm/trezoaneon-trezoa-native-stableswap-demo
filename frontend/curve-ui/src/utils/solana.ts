@@ -2,12 +2,12 @@ import {
   Commitment,
   Connection,
   Keypair,
-  LAMPORTS_PER_SOL,
   PublicKey,
   RpcResponseAndContext,
   SendOptions,
   Signer,
   SimulatedTransactionResponse,
+  TokenAmount,
   Transaction
 } from '@solana/web3.js';
 import {
@@ -26,15 +26,18 @@ import {
 import { hexlify, parseUnits, zeroPadValue } from 'ethers';
 import { CSPLToken } from '../models';
 
-export async function solanaAirdrop(connection: Connection, publicKey: PublicKey, lamports: number, commitment: Commitment = 'finalized'): Promise<number> {
-  let balance = await connection.getBalance(publicKey);
-  if (balance < lamports) {
-    const signature = await connection.requestAirdrop(publicKey, lamports);
-    await connection.confirmTransaction(signature, commitment);
-    balance = await connection.getBalance(publicKey);
+export async function getTokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken): Promise<TokenAmount> {
+  if (publicKey) {
+    try {
+      const tokenMint = new PublicKey(token.address_spl);
+      const tokenAddress = getAssociatedTokenAddressSync(tokenMint, publicKey);
+      const { value: balance } = await connection.getTokenAccountBalance(tokenAddress);
+      return balance;
+    } catch (e: any) {
+      log(e?.message);
+    }
   }
-  log(`${publicKey.toBase58()} balance: ${balance / LAMPORTS_PER_SOL} SOL`);
-  return balance;
+  return { amount: '0', decimals: 9, uiAmount: 0, uiAmountString: '0' };
 }
 
 export async function sendSolanaTransaction(connection: Connection, transaction: Transaction, signers: Signer[],

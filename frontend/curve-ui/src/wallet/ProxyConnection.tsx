@@ -2,20 +2,12 @@ import { createContext, useContext, useEffect, useMemo } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { Commitment, PublicKey, SendOptions, Transaction } from '@solana/web3.js';
 import { solanaTransactionLog } from '@neonevm/token-transfer-core';
-import {
-  delay,
-  getProxyState,
-  log,
-  logJson,
-  NeonProxyRpcApi,
-  SolanaNeonAccount
-} from '@neonevm/solana-sign';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { delay, log, logJson, NeonProxyRpcApi, SolanaNeonAccount } from '@neonevm/solana-sign';
+import { useQueryClient } from '@tanstack/react-query';
 import { JsonRpcProvider } from 'ethers';
-import { NEON_CORE_API_RPC_URL, PROXY_ENV, SOLANA_URL } from '../environments';
-import { simulateTransaction } from '../utils/solana';
-import { getTokensList } from '../api/tokens';
-import { TokensListResponse } from '../models';
+import { simulateTransaction } from '../utils';
+import { PROXY_ENV, SOLANA_URL } from '../environments';
+import { poolService } from '../pools/services/pool.service.ts';
 
 export interface ProxyConnectionContextData {
   chainId: number;
@@ -35,27 +27,18 @@ export const ProxyConnectionProvider = ({ children }: any) => {
   const queryClient = useQueryClient();
   let watchAccountId: number;
 
-  const getBalance = async (publicKey: PublicKey): Promise<number> => {
-    return connection.getBalance(publicKey);
-  };
+  const { data: proxyState } = poolService.proxyState();
+  const {} = poolService.walletBalance(connection, publicKey!);
 
-  const {} = useQuery<number>({
-    queryKey: [`walletBalance`, publicKey],
-    queryFn: () => getBalance(publicKey!),
-    enabled: !!publicKey
-  });
+  const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
+    if (connected && publicKey && proxyState) {
+      return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
+    }
+    return null;
+  }, [connected, publicKey, proxyState]);
 
-  const {} = useQuery<TokensListResponse>({
-    queryKey: [`addresses`],
-    queryFn: () => getTokensList(PROXY_ENV),
-    enabled: true,
-    retry: false
-  });
 
-  const { data: proxyState } = useQuery({
-    queryKey: [`proxyState`],
-    queryFn: () => getProxyState(`${NEON_CORE_API_RPC_URL}/sol`)
-  });
+  const {} = poolService.neonWalletBalance(proxyState!, solanaUser!);
 
   const sendTransaction = async (transaction: Transaction, commitment: Commitment = 'confirmed', options?: SendOptions): Promise<string | undefined> => {
     if (signTransaction) {
@@ -82,13 +65,6 @@ export const ProxyConnectionProvider = ({ children }: any) => {
       return signature;
     }
   };
-
-  const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
-    if (connected && publicKey && proxyState) {
-      return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
-    }
-    return null;
-  }, [connected, publicKey, proxyState]);
 
   useEffect(() => {
     if (publicKey) {

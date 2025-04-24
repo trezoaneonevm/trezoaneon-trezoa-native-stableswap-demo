@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+.code {
+  @apply inline-flex flex-row gap-[2px] font-mono py-[2px] px-[4px] rounded cursor-pointer;
+  @apply text-white hover:text-white hover:bg-[#512da8aa]  active:bg-[#512da8ff]
+}
+
+.copy-button {
+  @apply cursor-copy;
+}

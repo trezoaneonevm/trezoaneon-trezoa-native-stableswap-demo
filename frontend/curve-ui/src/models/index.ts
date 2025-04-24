@@ -1,3 +1,5 @@
+export * from './pool.ts';
+
 import { SPLToken } from '@neonevm/token-transfer-core';
 import {
   NeonAddress,
@@ -8,8 +10,8 @@ import {
   SolanaNeonAccount,
   TransactionStatus
 } from '@neonevm/solana-sign';
-import { Connection, PublicKey, TokenAmount, Transaction } from '@solana/web3.js';
-import { JsonRpcProvider } from 'ethers';
+import { Connection, PublicKey, Transaction } from '@solana/web3.js';
+import { Contract, JsonRpcProvider } from 'ethers';
 
 // @ts-ignore
 export interface CSPLToken extends SPLToken {
@@ -17,13 +19,18 @@ export interface CSPLToken extends SPLToken {
   logoURI?: string;
 }
 
-export interface TokensListResponse {
-  swap: {
-    neonTokenTransfer: string;
-    router: string;
-    factory: string;
-    pairs: any;
+export interface TokensList {
+  contracts: {
+    stableSwapFactory: string;
+    stableSwapPool: string;
+    erc20ForSPLFactory: string;
   };
+  tokens: CSPLToken[];
+  airdrop?: string[];
+}
+
+
+export interface TokensListResponse {
   tokensV1: CSPLToken[];
   tokensV2: CSPLToken[];
   airdrop?: string[];
@@ -48,12 +55,6 @@ export const enum SolanaEnvironment {
   mainnet = 'mainnet'
 }
 
-export interface PancakePair {
-  pair: NeonAddress;
-  a: NeonAddress;
-  b: NeonAddress;
-}
-
 export interface SwapTokenCommonData {
   transactionGas: TransactionGas;
   proxyApi: NeonProxyRpcApi;
@@ -63,8 +64,12 @@ export interface SwapTokenCommonData {
   neonEvmProgram: PublicKey;
   tokenFrom: CSPLToken;
   tokenTo: CSPLToken;
-  pancakeRouter: NeonAddress;
-  pancakePair: PancakePair;
+  stableSwapPool: NeonAddress;
+  stableSwapFactory: NeonAddress;
+  erc20ForSPLFactory: NeonAddress;
+  stableSwapPoolContract: Contract;
+  stableSwapFactoryContract: Contract;
+  poolTokens: NeonAddress[];
   chainId: number;
   amountFrom: number;
   amountTo: number;
@@ -73,21 +78,9 @@ export interface SwapTokenCommonData {
 
 export type SwapTokenData = Omit<SwapTokenCommonData, 'transactionGas'>;
 
-export interface CTokenBalance {
-  token: CSPLToken;
-  balance?: TokenAmount;
-  neonBalance?: bigint;
-}
-
-export interface UITab {
-  id: number;
-  title: string;
-  disabled: boolean;
-}
-
 export interface SwapTokensResponse {
-  scheduledTransaction: Transaction,
-  transactions: ScheduledTransaction[]
+  scheduledTransaction: Transaction;
+  transactions: ScheduledTransaction[];
 }
 
 export interface TransactionGas {

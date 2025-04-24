@@ -1,19 +1,17 @@
+import { useMemo } from 'react';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { useWallet } from '@solana/wallet-adapter-react';
-import { useQuery } from '@tanstack/react-query';
+import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
+import { NavLink } from 'react-router';
 import { Navigate } from './Navigate';
 import './layout.css';
-import { useMemo } from 'react';
+import { poolService } from '../pools/services/pool.service.ts';
 
 const Header = () => {
   const { publicKey } = useWallet();
+  const { connection } = useConnection();
 
-  const { data: walletBalance } = useQuery<number>({
-    queryKey: [`walletBalance`, publicKey],
-    enabled: false,
-    staleTime: Infinity
-  });
+  const { data: walletBalance } = poolService.walletBalance(connection, publicKey!);
 
   const balance = useMemo(() => {
     if (walletBalance) {
@@ -24,12 +22,14 @@ const Header = () => {
 
   return <header className={'flex flex-row justify-center transition z-10'}>
     <div className={'flex flex-row items-left justify-between w-full p-2'}>
-      <div className="logo">
-        <img src="/assets/logo.svg" width="32" height="32" alt="Neon" />
-        <span><strong>Swap</strong> Demo</span>
-      </div>
-      <div className={`flex flex-row items-center justify-center`}>
-        <Navigate />
+      <div className={'flex flex-row items-center justify-center gap-[16px]'}>
+        <NavLink className="logo" to={'/'}>
+          <img src="/assets/logo.svg" width="32" height="32" alt="Neon" />
+          <span><strong>Swap</strong> Demo</span>
+        </NavLink>
+        <div className={`flex flex-row items-center justify-center`}>
+          <Navigate />
+        </div>
       </div>
       <div className={'flex flex-row gap-[8px] items-center'}>
         {balance && <div className="balance">{balance}</div>}
