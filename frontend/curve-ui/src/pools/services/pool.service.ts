@@ -50,8 +50,7 @@ export class PoolService {
     return useQuery<NeonAddress[]>({
       queryKey: [PoolServiceKey.poolTokens],
       queryFn: () => getPoolCoins(factoryContract, poolAddress!),
-      enabled: !!factoryContract && isAddress(poolAddress),
-      initialData: []
+      enabled: !!factoryContract && isAddress(poolAddress)
     });
   }
 

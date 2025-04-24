@@ -25,10 +25,12 @@ export function PoolWithdrawForm() {
 
   const {
     data: poolBalance,
-    refetch: poolBalanceUpdate
-  } = poolService.poolBalance(provider, poolAddress!, solanaUser.neonWallet);
+    refetch: poolBalanceUpdate,
+    isFetching,
+    isLoading
+  } = poolService.poolBalance(provider, poolAddress!, solanaUser?.neonWallet!);
 
-  const isValidForm = useMemo(() => !solanaUser || !poolBalance, [solanaUser, poolBalance]);
+  const isValidForm = useMemo(() => !solanaUser || !poolBalance || !isLoading, [solanaUser, poolBalance, isLoading]);
 
   const createWithdrawMethod = async (nonce: number): Promise<SwapTokensResponse> => {
     const params: CreatePoolParams = {
@@ -78,8 +80,11 @@ export function PoolWithdrawForm() {
 
   return <div className="flex flex-col gap-[10px]">
     <div className="form-group">
-      <div className="flex flex-col gap-[10px]">
+      <div className="flex flex-row justify-between gap-[10px]">
         <p>{poolBalanceInfo}</p>
+        {isFetching && <div className={'flex flex-row items-center justify-center w-[24px] h-[24px]'}>
+          <img className="animate-spin" src="/assets/icons/loading.svg" width="24px" height="24px" alt="" />
+        </div>}
       </div>
     </div>
     <FormStateProcessing isValidForm={isValidForm} formStates={formStates} refresh={refresh}

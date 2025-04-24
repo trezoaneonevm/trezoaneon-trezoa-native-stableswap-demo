@@ -1,4 +1,4 @@
-const { run } = require('hardhat');
+const { run, ethers } = require('hardhat');
 const { writeToFile, erc20ForSPLToken } = require('./utils');
 const config = require('./config');
 
@@ -8,14 +8,16 @@ async function main(env = 'curvestand') {
   const result = {};
   const contracts = {
     stableSwapFactory: config.stableswap_factory[env],
-    stableSwapPool: config.stableswap_pool[env],
-    erc20ForSPLFactory: config.erc20forspl_factory[env]
+    erc20ForSPLFactory: config.erc20forspl_factory[env],
+    // stableSwapPool: config.stableswap_pool[env]
   };
 
   const tokens = [
-    await erc20ForSPLToken('token_a', env),
-    await erc20ForSPLToken('token_b', env),
-    await erc20ForSPLToken('token_c', env),
+    // await erc20ForSPLToken('token_a', env),
+    // await erc20ForSPLToken('token_b', env),
+    // await erc20ForSPLToken('token_c', env),
+    await erc20ForSPLToken('w_sol', env),
+    await erc20ForSPLToken('usdc', env),
     await erc20ForSPLToken('f_usdt', env),
     await erc20ForSPLToken('f_usdc', env),
     await erc20ForSPLToken('f_wsol', env),
@@ -31,7 +33,7 @@ async function main(env = 'curvestand') {
   writeToFile('addresses.js', `const addresses = ${json};\n\nmodule.exports = {addresses};`);
 }
 
-main().then(() => process.exit(0))
+main(process.env.HARDHAT_NETWORK).then(() => process.exit(0))
   .catch(error => {
     console.error(error);
     process.exit(1);

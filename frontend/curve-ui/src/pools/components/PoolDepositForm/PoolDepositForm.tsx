@@ -27,6 +27,7 @@ import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing'
 import { PoolTokenField } from '../PoolTokenField/PoolTokenField';
 import { poolService, PoolServiceKey } from '../../services/pool.service';
 import { queryClient } from '../../../main';
+import { ContentLoading } from '../Loading/ContentLoading';
 import '../../../styles/forms.css';
 
 export function PoolDepositForm() {
@@ -40,14 +41,15 @@ export function PoolDepositForm() {
 
   const {
     data: poolInfo,
-    refetch: poolInfoUpdate
+    refetch: poolInfoUpdate,
+    isLoading
   } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
   const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const isValidForm = useMemo(() => {
-    return !solanaUser || formData.tokens.some(token => token.amount.length === 0);
-  }, [!solanaUser, formData, formData.tokens]);
+    return !solanaUser || isLoading || formData.tokens.some(token => token.amount.length === 0);
+  }, [solanaUser, formData, formData.tokens, isLoading]);
 
   const handleValue = (token: NeonAddress, value: string) => {
     const id = formData.tokens.findIndex(i => i.token === token);
@@ -123,16 +125,17 @@ export function PoolDepositForm() {
   }, [publicKey]);
 
   async function refresh() {
+    await queryClient.refetchQueries({ queryKey: [PoolServiceKey.tokenBalance] });
     await poolInfoUpdate();
-    await queryClient.refetchQueries({ queryKey: [PoolServiceKey.tokenBalance] })
   }
 
   return <div className="flex flex-col gap-[10px]">
     <div className="form-group">
       <div className="flex flex-col gap-[10px]">
-        {formData.tokens.map((data, key) =>
+        {formData.tokens.length > 0 ? formData.tokens.map((data, key) =>
           <PoolTokenField key={key} setValue={handleValue} value={data.amount}
-                          tokenAddress={data.token} tokens={tokens} />)}
+                          tokenAddress={data.token} tokens={tokens} />) :
+        <ContentLoading />}
       </div>
     </div>
     <FormStateProcessing isValidForm={isValidForm} formStates={formStates} refresh={refresh}

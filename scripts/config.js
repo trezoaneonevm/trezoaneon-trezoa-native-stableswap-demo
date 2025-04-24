@@ -1,7 +1,7 @@
 module.exports = {
   min_neon_balance: {
     curvestand: "1000",
-    neondevnet: "0",
+    neondevnet: "100",
     neonmainnet: "0",
   },
   tokens: {
@@ -35,12 +35,12 @@ module.exports = {
   },
   stableswap_factory: {
     curvestand:  "0xFc607E9691063569682B4b259FD013a6bB0D86BC",
-    neondevnet: "",
+    neondevnet: "0x1F79C367aEC8931C1a41556d72F885E108a98212",
     neonmainnet: "",
   },
   erc20forspl_factory: {
     curvestand: "0xb3063156342af198FcB66E519d4025D363f3C0Ab",
-    neondevnet: "",
+    neondevnet: "0xF6b17787154C418d5773Ea22Afc87A95CAA3e957",
     neonmainnet: "",
   },
   stableswap_pool: {
@@ -65,17 +65,27 @@ module.exports = {
   },
   f_usdt: {
     curvestand:  "0x21D45B83Ee35e9C95d3Ebd382d2A993555C5f11a",
-    neondevnet: "",
+    neondevnet: "0xEB5DceB401b1BD073e241E39FFC554f54d598D4C",
     neonmainnet: "",
   },
   f_usdc: {
     curvestand:  "0xD86Bb5E0e56c6ce2A16A9F4D50fA6178802d4a01",
-    neondevnet: "",
+    neondevnet: "0xdB1196799230409128179D3FEAa95D6a9fc34cB5",
     neonmainnet: "",
   },
   f_wsol: {
     curvestand:  "0xc854E38fCd4efDE0e8B8F2B6F2769E87C976C333",
-    neondevnet: "",
+    neondevnet: "0x172e2CE144926a94c17d69E69D662449520002Cc",
+    neonmainnet: "",
+  },
+  w_sol: {
+    curvestand:  "",
+    neondevnet: "0xc7Fc9b46e479c5Cb42f6C458D1881e55E6B7986c",
+    neonmainnet: "",
+  },
+  usdc: {
+    curvestand:  "",
+    neondevnet: "0x512E48836Cd42F3eB6f50CEd9ffD81E0a7F15103",
     neonmainnet: "",
   },
 }

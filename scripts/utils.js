@@ -266,6 +266,7 @@ function writeToFile(fileName, data, distPath = 'artifacts') {
 }
 
 module.exports = {
+  asyncTimeout,
   asyncLoop,
   airdropNEON,
   deployERC20ForSPLFactory,

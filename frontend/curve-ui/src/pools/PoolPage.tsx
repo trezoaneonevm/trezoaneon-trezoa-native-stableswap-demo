@@ -6,6 +6,7 @@ import { PoolTokenFeeInfo } from '../models';
 import { PoolTokenFee } from './components/PoolTokenFee/PoolTokenFee';
 import { Address } from './components/Address/Address';
 import { poolService } from './services/pool.service';
+import { ContentLoading } from './components/Loading/ContentLoading';
 import './PoolPage.css';
 
 export default function PoolPage(): JSX.Element {
@@ -44,8 +45,7 @@ export default function PoolPage(): JSX.Element {
 
   return <div className={'flex flex-col gap-[12px]'}>
     <div className={'pool-page-item'}>
-      {isLoading ?
-        <div>Loading...</div> :
+      {!poolInfo || isLoading ? <ContentLoading /> :
         <>
           <h3>
             <span>{poolInfo?.pool.name}</span>
@@ -54,9 +54,9 @@ export default function PoolPage(): JSX.Element {
           <p>{poolInfo?.pool.symbol}</p>
         </>}
     </div>
-    <div className={'pool-page-item mb-[20px]'}>
+    {poolTokens.length > 0 && <div className={'pool-page-item mb-[20px]'}>
       {poolTokens.map((token, key) => <PoolTokenFee key={key} token={token} />)}
-    </div>
+    </div>}
     <div className="button-group mb-[20px]">
       <NavLink className={'button'} to={'deposit'}>Deposit</NavLink>
       <NavLink className={'button'} to={'withdraw'}>Withdraw</NavLink>

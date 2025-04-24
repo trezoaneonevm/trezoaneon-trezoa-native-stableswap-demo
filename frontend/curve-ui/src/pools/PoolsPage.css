@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 .pools-loading {
   @apply absolute flex flex-row justify-center items-center left-[0] top-[0] right-[0] bottom-[0];
 }

@@ -19,7 +19,10 @@ export function PoolItem(props: Props) {
 
   const { data: addresses } = poolService.addresses();
 
-  const { data: poolInfo, isFetching } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
+  const {
+    data: poolInfo,
+    isFetching
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
 
   const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
@@ -47,8 +50,7 @@ export function PoolItem(props: Props) {
   };
 
   return <>
-    {!poolInfo && isFetching ?
-      <div className="pool-loading"></div> :
+    {!poolInfo && isFetching ? <PoolItemLoading /> :
       <div className="pool-item rounded" onClick={openPool}>
         <div className="pool-coins">
           <PoolCoins coins={poolInfo?.coins!} tokens={tokens} />
@@ -65,4 +67,17 @@ export function PoolItem(props: Props) {
         </div>
       </div>}
   </>;
+}
+
+export function PoolItemLoading() {
+  return <div className="pool-loading">
+    <div className="pool-loading-item left">
+      <div className="pool-loading-icons pulse-state"></div>
+      <div className="pool-loading-content">
+        <div className="pool-loading-content-item title pulse-state"></div>
+        <div className="pool-loading-content-item description pulse-state"></div>
+      </div>
+    </div>
+    <div className="pool-loading-item right pulse-state min-h-[55px] min-w-[100px]"></div>
+  </div>;
 }

@@ -16,7 +16,27 @@
 }
 
 .pool-loading {
-  @apply min-h-[55px] bg-[#aaaaaa33] animate-pulse rounded;
+  @apply flex flex-row gap-[10px] w-full justify-between pointer-events-none select-none;
+  .pool-loading-icons {
+    @apply min-w-[80px] min-h-[55px];
+  }
+  .pool-loading-item {
+    @apply flex flex-row gap-[10px] items-center;
+    &.left {
+      @apply flex-grow;
+    }
+  }
+  .pool-loading-content {
+    @apply flex flex-col gap-[6px] w-full;
+  }
+  .pool-loading-content-item {
+    &.title {
+      @apply min-h-[24px] max-w-[360px] w-full;
+    }
+    &.description {
+      @apply min-h-[16px] max-w-[240px] w-full;
+    }
+  }
 }
 
 .pool-amounts {

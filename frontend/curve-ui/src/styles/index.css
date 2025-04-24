@@ -75,3 +75,7 @@ input[type=number] {
   background-color: rgba(0, 0, 0, 0.7);
   z-index: 11;
 }
+
+.pulse-state {
+  @apply bg-[#aaaaaa33] animate-pulse rounded;
+}

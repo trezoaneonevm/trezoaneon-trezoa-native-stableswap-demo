@@ -132,7 +132,7 @@ export function PoolSwapForm() {
       erc20ForSPLFactory,
       stableSwapPoolContract,
       stableSwapFactoryContract: stableSwapFactoryContract!,
-      poolTokens,
+      poolTokens: poolTokens!,
       chainId
     };
     const approveSwapTransaction = approveTokenTransactionData(params);
@@ -193,7 +193,7 @@ export function PoolSwapForm() {
   useEffect(() => {
     const amountFrom = formData.from.amount;
     const [tokenFrom, tokenTo] = tokenFromTo;
-    if (poolTokens?.length > 0 && amountFrom && Number(amountFrom) > 0) {
+    if (poolTokens && poolTokens?.length > 0 && amountFrom && Number(amountFrom) > 0) {
       setFieldLoading(true);
       estimateStableSwapAmount(stableSwapPoolContract, poolTokens, tokenFrom, tokenTo, amountFrom).then(balance => {
         // const amount = new Big(balance.toString()).div(new Big(10).pow(tokenTo.decimals)).toString();
@@ -208,7 +208,7 @@ export function PoolSwapForm() {
   }, [formData.from.amount, tokenFromTo, provider, poolTokens]);
 
   useEffect(() => {
-    if (tokens.length > 1 && poolTokens.length > 1) {
+    if (tokens.length > 1 && poolTokens && poolTokens.length > 1) {
       const [addressFrom, addressTo] = poolTokens;
       const tokenFrom = tokens.find(t => t.address === addressFrom) ?? null;
       const tokenTo = tokens.find(t => t.address === addressTo) ?? null;
