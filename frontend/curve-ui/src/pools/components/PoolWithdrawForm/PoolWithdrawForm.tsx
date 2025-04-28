@@ -30,7 +30,9 @@ export function PoolWithdrawForm() {
     isLoading
   } = poolService.poolBalance(provider, poolAddress!, solanaUser?.neonWallet!);
 
-  const isValidForm = useMemo(() => !solanaUser || !poolBalance || !isLoading, [solanaUser, poolBalance, isLoading]);
+  const isValidForm = useMemo(() => {
+    return !solanaUser || !poolInfo || !poolBalance || isLoading || isFetching;
+  }, [poolInfo, solanaUser, poolBalance, isLoading, isFetching]);
 
   const createWithdrawMethod = async (nonce: number): Promise<SwapTokensResponse> => {
     const params: CreatePoolParams = {

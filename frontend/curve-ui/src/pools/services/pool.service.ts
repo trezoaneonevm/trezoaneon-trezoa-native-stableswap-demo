@@ -25,7 +25,8 @@ export class PoolService {
   proxyState() {
     return useQuery({
       queryKey: [PoolServiceKey.proxyState],
-      queryFn: () => getProxyState(`${NEON_CORE_API_RPC_URL}/sol`)
+      queryFn: () => getProxyState(`${NEON_CORE_API_RPC_URL}/sol`),
+      staleTime: 0
     });
   }
 
@@ -34,14 +35,15 @@ export class PoolService {
       queryKey: [PoolServiceKey.pools],
       queryFn: () => getPoolList(provider, stableSwapFactory),
       enabled: !!provider && isAddress(stableSwapFactory),
-      initialData: []
+      initialData: [],
+      staleTime: 0
     });
   }
 
   poolInfo(provider: JsonRpcProvider, stableSwapFactory: NeonAddress, poolAddress: NeonAddress) {
     return useQuery<PoolTokensResponse>({
-      queryKey: [PoolServiceKey.pool, poolAddress, provider],
-      queryFn: () => getPoolInfo(provider, stableSwapFactory, poolAddress!),
+      queryKey: [PoolServiceKey.pool, stableSwapFactory, poolAddress],
+      queryFn: () => getPoolInfo(provider, stableSwapFactory, poolAddress),
       enabled: !!provider && isAddress(stableSwapFactory) && isAddress(poolAddress)
     });
   }

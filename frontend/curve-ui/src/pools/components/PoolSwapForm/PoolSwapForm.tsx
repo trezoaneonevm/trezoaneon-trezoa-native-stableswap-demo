@@ -60,6 +60,13 @@ export function PoolSwapForm() {
 
   const { data: addresses } = poolService.addresses();
 
+  const {
+    data: poolInfo,
+    refetch: poolInfoUpdate
+  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
+
+  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
+
   const stableSwapFactoryContract = useMemo(() => {
     if (addresses) {
       return new Contract(addresses?.contracts.stableSwapFactory, curveStableSwapFactoryAbi, provider);
@@ -71,13 +78,6 @@ export function PoolSwapForm() {
   }, [provider, poolAddress]);
 
   const { data: poolTokens } = poolService.poolTokens(stableSwapFactoryContract!, poolAddress!);
-
-  const {
-    data: poolInfo,
-    refetch: poolInfoUpdate
-  } = poolService.poolInfo(provider, addresses?.contracts.stableSwapFactory!, poolAddress!);
-
-  const { data: tokens } = poolService.tokens(provider, addresses?.tokens!, poolInfo?.coins ?? []);
 
   const formValidation = useMemo((): boolean => {
     const { from, to } = formData;
@@ -112,7 +112,6 @@ export function PoolSwapForm() {
 
   const swapTokens = async (nonce: number): Promise<SwapTokensResponse> => {
     const [tokenFrom, tokenTo] = tokenFromTo;
-    console.log(tokenFromTo);
     const amountFrom = Number(formData.from.amount);
     const amountTo = Number(formData.to.amount);
     const { stableSwapFactory, erc20ForSPLFactory } = addresses?.contracts!;
