@@ -105,9 +105,13 @@ export async function approveTokenV2Instruction(connection: Connection, solanaUs
   const fullAmount = toFullAmount(amount, token.decimals);
   const tokenATA = getAssociatedTokenAddressSync(new PublicKey(token.address_spl), solanaUser.publicKey);
   const [delegatePDA] = neonWalletProgramAddress(token.address, neonEvmProgram);
-  const tokenATAAccount = await getAccount(connection, tokenATA);
-  if (!(tokenATAAccount.delegate?.equals(delegatePDA) && tokenATAAccount.delegatedAmount > fullAmount)) {
-    return createApproveInstruction(tokenATA, delegatePDA, solanaUser.publicKey, fullAmount);
+  try {
+    const tokenATAAccount = await getAccount(connection, tokenATA);
+    if (!(tokenATAAccount.delegate?.equals(delegatePDA) && tokenATAAccount.delegatedAmount > fullAmount)) {
+      return createApproveInstruction(tokenATA, delegatePDA, solanaUser.publicKey, fullAmount);
+    }
+  } catch (e) {
+    console.error(e);
   }
   return null;
 }

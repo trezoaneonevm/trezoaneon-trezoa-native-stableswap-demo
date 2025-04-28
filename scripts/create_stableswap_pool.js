@@ -9,8 +9,8 @@ async function main() {
     throw new Error('Missing stableswap_factory address in config.js file');
   }
 
-  if (config.tokens[network.name].length > 3 || config.tokens[network.name].length < 2) {
-    throw new Error('Invalid tokens list length config.js file, length should be 2 or 3');
+  if (config.tokens[network.name].length < 2) {
+    throw new Error('Invalid tokens list length config.js file, length should be 2 or more');
   }
 
   console.log('\n\u{231B}', '\x1b[33m Deploying \x1b[36mERC20ForSPL\x1b[33m tokens and creating a new \x1b[36mCurve stableswap\x1b[33m pool\x1b[0m');
