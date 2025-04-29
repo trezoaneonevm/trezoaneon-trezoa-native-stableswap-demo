@@ -4,8 +4,9 @@ import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { LAMPORTS_PER_SOL } from '@solana/web3.js';
 import { NavLink } from 'react-router';
 import { Navigate } from './Navigate';
-import './layout.css';
+import { PROXY_ENV } from '../environments';
 import { poolService } from '../pools/services/pool.service.ts';
+import './layout.css';
 
 const Header = () => {
   const { publicKey } = useWallet();
@@ -26,6 +27,7 @@ const Header = () => {
         <NavLink className="logo" to={'/'}>
           <img src="/assets/logo.svg" width="32" height="32" alt="Neon" />
           <span><strong>Swap</strong> Demo</span>
+          <span>[{PROXY_ENV}]</span>
         </NavLink>
         <div className={`flex flex-row items-center justify-center`}>
           <Navigate />

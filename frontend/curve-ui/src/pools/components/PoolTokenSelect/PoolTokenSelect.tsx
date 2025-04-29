@@ -32,7 +32,7 @@ export const PoolTokenSelect = (props: Props) => {
     return undefined;
   }, [tokensList, tokenAddress]);
 
-  const { data: balance } = poolService.tokenBalance(connection, publicKey!, token!);
+  const { data: balance } = poolService.tokenBalance(connection, publicKey!, token?.address_spl!);
 
   const tokenIcon = useMemo(() => {
     const symbol = token?.symbol.toLowerCase();

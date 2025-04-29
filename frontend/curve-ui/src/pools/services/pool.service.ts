@@ -1,4 +1,4 @@
-import { getProxyState, NeonAddress, ProxyApiState, SolanaNeonAccount } from '@neonevm/solana-sign';
+import { getProxyState, NeonAddress, ProxyApiState, SolanaAddress, SolanaNeonAccount } from '@neonevm/solana-sign';
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 import { Connection, PublicKey, TokenAmount } from '@solana/web3.js';
 import { Contract, formatUnits, isAddress, JsonRpcProvider } from 'ethers';
@@ -63,15 +63,16 @@ export class PoolService {
         const poolStableSwapContract = new Contract(poolAddress!, curveStableSwapPoolAbi, provider);
         return poolStableSwapContract.balanceOf(neonWallet);
       },
-      enabled: !!provider && isAddress(poolAddress) && isAddress(neonWallet)
+      enabled: !!provider && isAddress(poolAddress) && isAddress(neonWallet),
+      staleTime: 1e4
     });
   }
 
-  tokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken) {
+  tokenBalance(connection: Connection, publicKey: PublicKey, addressSPL: SolanaAddress) {
     return useQuery<TokenAmount>({
-      queryKey: [PoolServiceKey.tokenBalance, token],
-      queryFn: () => getTokenBalance(connection, publicKey, token as CSPLToken),
-      enabled: !!publicKey && !!token
+      queryKey: [PoolServiceKey.tokenBalance, addressSPL],
+      queryFn: () => getTokenBalance(connection, publicKey, addressSPL),
+      enabled: !!publicKey && !!addressSPL
     });
   }
 

@@ -10,7 +10,7 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      staleTime: 6e4,
+      staleTime: 3e4,
       queryFn: () => {
       }
     }

@@ -33,7 +33,7 @@ function TokenItem({ token, tokenSelect }: Props) {
   const { connection } = useConnection();
   const { publicKey } = useWallet();
   const { data: addresses } = poolService.addresses();
-  const { data: balance, refetch } = poolService.tokenBalance(connection, publicKey!, token!);
+  const { data: balance, refetch } = poolService.tokenBalance(connection, publicKey!, token?.address_spl!);
 
   const tokenName = useMemo(() => {
     return token.name ? token.name : '';

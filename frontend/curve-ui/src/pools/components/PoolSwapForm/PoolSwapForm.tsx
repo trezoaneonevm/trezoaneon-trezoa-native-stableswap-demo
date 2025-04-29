@@ -84,7 +84,7 @@ export function PoolSwapForm() {
     const a = Number(from.amount);
     const b = Number(to.amount);
     const c = [NaN, 0];
-    const fromBalance: TokenAmount = queryClient.getQueryData([PoolServiceKey.tokenBalance, from.token])!;
+    const fromBalance: TokenAmount = queryClient.getQueryData([PoolServiceKey.tokenBalance, from.token?.address_spl])!;
     return !from.amount || !to.amount || c.includes(a) || c.includes(b) || !fromBalance || !fromBalance?.amount ||
       Number(from.amount) > Number(fromBalance?.uiAmount);
   }, [formData]);
@@ -195,7 +195,6 @@ export function PoolSwapForm() {
     if (poolTokens && poolTokens?.length > 0 && amountFrom && Number(amountFrom) > 0) {
       setFieldLoading(true);
       estimateStableSwapAmount(stableSwapPoolContract, poolTokens, tokenFrom, tokenTo, amountFrom).then(balance => {
-        // const amount = new Big(balance.toString()).div(new Big(10).pow(tokenTo.decimals)).toString();
         const amount = formatUnits(balance, tokenTo.decimals);
         handleTokenData('to', { token: formData.to.token, amount });
       }).then(() => delay(300)).then(() => {

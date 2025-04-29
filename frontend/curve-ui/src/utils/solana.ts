@@ -14,6 +14,7 @@ import {
   delay,
   log,
   logJson,
+  SolanaAddress,
   SolanaNeonAccount,
   SolanaTransactionSignature
 } from '@neonevm/solana-sign';
@@ -26,10 +27,10 @@ import {
 import { hexlify, parseUnits, zeroPadValue } from 'ethers';
 import { CSPLToken } from '../models';
 
-export async function getTokenBalance(connection: Connection, publicKey: PublicKey, token: CSPLToken): Promise<TokenAmount> {
-  if (publicKey) {
+export async function getTokenBalance(connection: Connection, publicKey: PublicKey, addressSPL: SolanaAddress): Promise<TokenAmount> {
+  if (publicKey && addressSPL) {
     try {
-      const tokenMint = new PublicKey(token.address_spl);
+      const tokenMint = new PublicKey(addressSPL);
       const tokenAddress = getAssociatedTokenAddressSync(tokenMint, publicKey);
       const { value: balance } = await connection.getTokenAccountBalance(tokenAddress);
       return balance;
