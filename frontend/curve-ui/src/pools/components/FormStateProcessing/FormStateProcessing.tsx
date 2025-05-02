@@ -97,6 +97,7 @@ export function FormStateProcessing(props: Props) {
     } catch (e: any) {
       state.status = 'Failed';
       setError(e);
+      console.error(e);
       setLoading(false);
     }
   };
@@ -141,6 +142,13 @@ export function FormStateProcessing(props: Props) {
       });
     }
   }, []);
+
+  useEffect(() => {
+    if (!publicKey) {
+      setError(null);
+      setTransactionStates([]);
+    }
+  }, [publicKey]);
 
   return <>
     {transactionStates.length > 0 && <div className="form-group">

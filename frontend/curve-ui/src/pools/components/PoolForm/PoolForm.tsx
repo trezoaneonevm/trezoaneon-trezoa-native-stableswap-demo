@@ -1,34 +1,19 @@
 import { ChangeEvent, FC, useEffect, useMemo, useState } from 'react';
-import { EstimateScheduledTransaction, PreparatorySolanaTransaction } from '@neonevm/solana-sign';
-import {
-  CreatePoolParams,
-  CSPLToken,
-  FormState,
-  StableSwapPoolFormData,
-  SwapTokensResponse,
-  TransactionGas
-} from '../../../models';
+import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/solana-sign';
+import { CSPLToken, FormState, StableSwapPoolFormData, SwapTokensResponse } from '../../../models';
 import { PoolTokenSelect } from '../PoolTokenSelect/PoolTokenSelect';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
-import { estimateScheduledGas } from '../../../api';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
+import { poolService } from '../../services/pool.service';
 import '../../../styles/forms.css';
 import './PoolForm.css';
-import { poolService } from '../../services/pool.service.ts';
 
 export interface StableSwapPoolFormProps {
-  dataMethod(data: StableSwapPoolFormData): Promise<EstimateScheduledTransaction[]>;
-
-  createMethod(params: CreatePoolParams, transactionData: EstimateScheduledTransaction[], transactionGas: TransactionGas): Promise<SwapTokensResponse>;
+  dataMethod(data: StableSwapPoolFormData): TransactionData[];
 }
 
-export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod }) => {
-  const {
-    solanaUser,
-    proxyApi,
-    neonEvmProgram,
-    chainId
-  } = useProxyConnection();
+export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod }) => {
+  const { solanaUser, proxyApi } = useProxyConnection();
   const [formData, setFormData] = useState<StableSwapPoolFormData>({
     name: '',
     symbol: '',
@@ -51,8 +36,8 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
 
   const isValidForm = useMemo<boolean>(() => {
     const { name, symbol, tokens, amplification, fee } = formData;
-    return name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0;
-  }, [formData]);
+    return !solanaUser || name.length <= 3 || symbol.length <= 2 || tokens.length < 2 || amplification <= 0 || fee <= 0;
+  }, [formData, solanaUser]);
 
   const addToken = () => {
     const token = tokensList.find(t => !formData.tokens.includes(t.address));
@@ -63,7 +48,6 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
 
   const tokenSelect = (index: number, token: CSPLToken): void => {
     const { tokens } = formData;
-    console.log(index, token, formData);
     tokens[index] = token.address;
     setFormData({ ...formData, tokens: [...tokens] });
   };
@@ -85,23 +69,21 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
   };
 
   const createPoolMethod = async (nonce: number): Promise<SwapTokensResponse> => {
-    const params: CreatePoolParams = {
-      nonce,
-      neonEvmProgram,
-      solanaUser,
-      chainId
-    };
     const formDataFee = formData.fee;
     const fee = formDataFee * 1e8;
-    const transactions = await dataMethod({ ...formData, fee });
+    const transactionsData = dataMethod({ ...formData, fee });
     const preparatorySolanaTransactions: PreparatorySolanaTransaction[] = [];
-    const transactionGas = await estimateScheduledGas(proxyApi, {
-      scheduledSolanaPayer: solanaUser.publicKey.toBase58(),
-      transactions,
+    const transactionGas = await proxyApi.estimateScheduledTransactionGas({
+      solanaPayer: solanaUser.publicKey,
+      transactions: transactionsData,
       preparatorySolanaTransactions
     });
-    const method = (params: CreatePoolParams) => createMethod(params, transactions, transactionGas);
-    return method({ ...params, transactionGas });
+
+    return proxyApi.createMultipleTransaction({
+      nonce,
+      transactionsData,
+      transactionGas
+    });
   };
 
   const formStates = useMemo<FormState[]>(() => {
@@ -176,6 +158,7 @@ export const PoolForm: FC<StableSwapPoolFormProps> = ({ dataMethod, createMethod
                min="0.01" max="0.1" step="0.01" required />
       </div>
     </div>
-    <FormStateProcessing isValidForm={isValidForm} formStates={formStates} textSubmit={'Create Pool'} />
+    <FormStateProcessing isValidForm={isValidForm} formStates={formStates}
+                         textSubmit={'Create Pool'} />
   </div>;
 };

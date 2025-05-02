@@ -8,27 +8,19 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { Contract, formatUnits } from 'ethers';
-import {
-  CSPLToken,
-  FormState,
-  SwapTokenCommonData,
-  SwapTokenData,
-  SwapTokensResponse
-} from '../../../models';
+import { CSPLToken, FormState, SwapTokenData, SwapTokensResponse } from '../../../models';
 import { useProxyConnection } from '../../../wallet/ProxyConnection.tsx';
 import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi } from '../../../data';
 import {
   approveTokenTransactionData,
-  approveTokenV2Instruction,
-  estimateScheduledGas,
+  approveTokenV2Instruction, createATAInstruction,
   estimateStableSwapAmount,
-  swapTokensMultipleWithGasFee,
   swapTokenTransactionData
 } from '../../../api';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
 import { poolService, PoolServiceKey } from '../../services/pool.service';
 import { TokenField } from '../TokenField/TokenField';
-import { queryClient } from '../../../main.tsx';
+import { queryClient } from '../../../main';
 
 interface FormDataField {
   token: CSPLToken | null;
@@ -84,7 +76,7 @@ export function PoolSwapForm() {
     const a = Number(from.amount);
     const b = Number(to.amount);
     const c = [NaN, 0];
-    const fromBalance: TokenAmount = queryClient.getQueryData([PoolServiceKey.tokenBalance, from.token?.address_spl])!;
+    const fromBalance: TokenAmount = queryClient.getQueryData([PoolServiceKey.tokenBalance, publicKey, from.token?.address_spl])!;
     return !from.amount || !to.amount || c.includes(a) || c.includes(b) || !fromBalance || !fromBalance?.amount ||
       Number(from.amount) > Number(fromBalance?.uiAmount);
   }, [formData]);
@@ -136,26 +128,36 @@ export function PoolSwapForm() {
     };
     const approveSwapTransaction = approveTokenTransactionData(params);
     const swapTransaction = await swapTokenTransactionData(params);
-    const transactions = [
+    const transactionsData = [
       approveSwapTransaction,
       swapTransaction
     ];
     const approveInstruction = await approveTokenV2Instruction(connection, solanaUser, neonEvmProgram, tokenFrom, amountFrom.toString());
     const preparatorySolanaTransactions: PreparatorySolanaTransaction[] = [];
-    const instructions: TransactionInstruction[] = [];
+    const solanaInstructions: TransactionInstruction[] = [];
     if (approveInstruction) {
-      preparatorySolanaTransactions.push({
-        instructions: [prepareSolanaInstruction(approveInstruction!)]
-      });
-      instructions.push(approveInstruction);
+      preparatorySolanaTransactions.push({ instructions: [prepareSolanaInstruction(approveInstruction!)] });
+      solanaInstructions.push(approveInstruction);
     }
-    const transactionGas = await estimateScheduledGas(proxyApi, {
-      scheduledSolanaPayer: solanaUser.publicKey.toBase58(),
-      transactions,
+
+    const instruction = await createATAInstruction(connection, solanaUser, tokenTo);
+    if (instruction) {
+      solanaInstructions.unshift(instruction);
+    }
+
+    const transactionGas = await proxyApi.estimateScheduledTransactionGas({
+      solanaPayer: solanaUser.publicKey,
+      transactions: transactionsData,
       preparatorySolanaTransactions
     });
-    const method = (params: SwapTokenCommonData) => swapTokensMultipleWithGasFee(params, transactions, transactionGas, instructions);
-    return method({ ...params, transactionGas });
+
+    return proxyApi.createMultipleTransaction({
+      nonce,
+      solanaUser,
+      transactionGas,
+      transactionsData,
+      solanaInstructions
+    });
   };
 
   const handleSwitch = () => {

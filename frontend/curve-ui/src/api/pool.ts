@@ -1,24 +1,7 @@
-import {
-  createScheduledNeonEvmMultipleTransaction,
-  EstimateScheduledTransaction,
-  HexString,
-  logJson,
-  MultipleTransactions,
-  NeonAddress,
-  NO_CHILD_INDEX,
-  ScheduledTransaction
-} from '@neonevm/solana-sign';
+import { HexString, NeonAddress, TransactionData } from '@neonevm/solana-sign';
 import { Contract, ethers, JsonRpcProvider } from 'ethers';
 import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi, erc20ForSplAbi } from '../data';
-import {
-  CreatePoolParams,
-  CSPLToken,
-  PoolInfo,
-  PoolTokensResponse,
-  StableSwapPoolFormData,
-  SwapTokensResponse,
-  TransactionGas
-} from '../models';
+import { CSPLToken, PoolInfo, PoolTokensResponse, StableSwapPoolFormData } from '../models';
 import bs58 from 'bs58';
 
 export async function getPoolList(provider: JsonRpcProvider, stableSwapFactory: NeonAddress): Promise<NeonAddress[]> {
@@ -74,7 +57,7 @@ export async function getPoolInfo(provider: JsonRpcProvider, stableSwapFactory: 
   return { pool, coins, balances, fees };
 }
 
-export function createStableSwapPoolData(stableSwapFactoryContract: Contract, neonWallet: NeonAddress, data: StableSwapPoolFormData): EstimateScheduledTransaction {
+export function createStableSwapPoolData(stableSwapFactoryContract: Contract, neonWallet: NeonAddress, data: StableSwapPoolFormData): TransactionData {
   const {
     name,
     symbol,
@@ -111,54 +94,5 @@ export function createStableSwapPoolData(stableSwapFactoryContract: Contract, ne
     from: neonWallet,
     to: stableSwapFactoryContract.target as HexString,
     data: deployPoolData
-  };
-}
-
-export async function createPoolMultipleWithGasFee(params: CreatePoolParams, transactionData: EstimateScheduledTransaction[], transactionGas: TransactionGas): Promise<SwapTokensResponse> {
-  const {
-    neonEvmProgram,
-    solanaUser,
-    nonce,
-    chainId
-  } = params;
-
-  const multiple = new MultipleTransactions(nonce, transactionGas.maxFeePerGas, transactionGas.maxPriorityFeePerGas);
-
-  const transactions: ScheduledTransaction[] = [];
-  for (let i = 0; i < transactionData.length; i++) {
-    const data = transactionData[i];
-    const scheduledTransaction = new ScheduledTransaction({
-      index: i,
-      nonce,
-      chainId,
-      payer: data.from,
-      target: data.to,
-      callData: data.data,
-      maxFeePerGas: transactionGas.maxFeePerGas,
-      maxPriorityFeePerGas: transactionGas.maxPriorityFeePerGas,
-      gasLimit: transactionGas.gasLimit[i]
-    });
-    const childIndex = i === transactionData.length - 1 ? NO_CHILD_INDEX : i + 1;
-    const successLimit = i === 0 ? 0 : 1;
-    multiple.addTransaction(scheduledTransaction, childIndex, successLimit);
-    transactions.push(scheduledTransaction);
-  }
-
-  // [1] scheduled trxs
-  const scheduledTransaction = createScheduledNeonEvmMultipleTransaction({
-    chainId: chainId,
-    neonEvmProgram: neonEvmProgram,
-    neonTransaction: multiple.data,
-    signerAddress: solanaUser.publicKey,
-    tokenMintAddress: solanaUser.tokenMint,
-    neonWallet: solanaUser.neonWallet,
-    neonWalletNonce: nonce
-  });
-
-  logJson(transactions.map(d => d.data));
-
-  return {
-    scheduledTransaction,
-    transactions
   };
 }

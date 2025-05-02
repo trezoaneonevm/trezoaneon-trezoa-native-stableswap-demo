@@ -5,8 +5,8 @@ import { useMemo } from 'react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { PoolCoins } from '../PoolCoins/PoolCoins';
 import { Address } from '../Address/Address';
+import { poolService } from '../../services/pool.service';
 import './PoolItem.css';
-import { poolService } from '../../services/pool.service.ts';
 
 interface Props {
   poolAddress: NeonAddress;

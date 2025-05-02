@@ -1,8 +1,8 @@
 import {
-  EstimateScheduledTransaction,
   NeonAddress,
   PreparatorySolanaTransaction,
-  prepareSolanaInstruction
+  prepareSolanaInstruction,
+  TransactionData
 } from '@neonevm/solana-sign';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { TransactionInstruction } from '@solana/web3.js';
@@ -10,19 +10,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { parseUnits } from 'ethers';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
-import {
-  CreatePoolParams,
-  FormState,
-  PoolDepositFormData,
-  SwapTokensResponse
-} from '../../../models';
-import {
-  addLiquidityData,
-  approveLiquidityData,
-  approveTokenV2Instruction,
-  createMultipleTransactionWithGasFee,
-  estimateScheduledGas
-} from '../../../api';
+import { FormState, PoolDepositFormData, SwapTokensResponse } from '../../../models';
+import { addLiquidityData, approveLiquidityData, approveTokenV2Instruction } from '../../../api';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
 import { PoolTokenField } from '../PoolTokenField/PoolTokenField';
 import { poolService, PoolServiceKey } from '../../services/pool.service';
@@ -31,7 +20,7 @@ import { ContentLoading } from '../Loading/ContentLoading';
 import '../../../styles/forms.css';
 
 export function PoolDepositForm() {
-  const { provider, proxyApi, neonEvmProgram, solanaUser, chainId } = useProxyConnection();
+  const { provider, proxyApi, neonEvmProgram, solanaUser } = useProxyConnection();
   const { poolAddress } = useParams();
   const { connection } = useConnection();
   const { publicKey } = useWallet();
@@ -60,40 +49,40 @@ export function PoolDepositForm() {
   };
 
   const createDepositMethod = async (nonce: number): Promise<SwapTokensResponse> => {
-    const params: CreatePoolParams = {
-      nonce,
-      neonEvmProgram,
-      solanaUser,
-      chainId
-    };
-    const transactions: EstimateScheduledTransaction[] = [];
+    const transactionsData: TransactionData[] = [];
     const preparatorySolanaTransactions: PreparatorySolanaTransaction[] = [];
-    const instructions: TransactionInstruction[] = [];
+    const solanaInstructions: TransactionInstruction[] = [];
     const amounts: bigint[] = [];
     for (const item of formData.tokens) {
       const token = addresses?.tokens.find(i => i.address === item.token);
       if (token) {
         const approveData = approveLiquidityData(provider, token, poolAddress!, solanaUser.neonWallet, item.amount);
         const approveInstruction = await approveTokenV2Instruction(connection, solanaUser, neonEvmProgram, token, item.amount);
-        transactions.push(approveData);
+        transactionsData.push(approveData);
         amounts.push(parseUnits(item.amount, token.decimals));
         if (approveInstruction) {
           preparatorySolanaTransactions.push({
             instructions: [prepareSolanaInstruction(approveInstruction!)]
           });
-          instructions.push(approveInstruction);
+          solanaInstructions.push(approveInstruction);
         }
       }
     }
     const liquidityData = addLiquidityData(provider, poolAddress!, solanaUser.neonWallet, amounts);
-    transactions.push(liquidityData);
+    transactionsData.push(liquidityData);
 
-    const transactionGas = await estimateScheduledGas(proxyApi, {
-      scheduledSolanaPayer: solanaUser.publicKey.toBase58(),
-      transactions,
+    const transactionGas = await proxyApi.estimateScheduledTransactionGas({
+      solanaPayer: solanaUser.publicKey,
+      transactions: transactionsData,
       preparatorySolanaTransactions
     });
-    return createMultipleTransactionWithGasFee(params, transactionGas, transactions, instructions);
+
+    return proxyApi.createMultipleTransaction({
+      nonce,
+      transactionGas,
+      transactionsData,
+      solanaInstructions
+    });
   };
 
   const formStates = useMemo<FormState[]>(() => {
@@ -133,9 +122,9 @@ export function PoolDepositForm() {
     <div className="form-group">
       <div className="flex flex-col gap-[10px]">
         {formData.tokens.length > 0 ? formData.tokens.map((data, key) =>
-          <PoolTokenField key={key} setValue={handleValue} value={data.amount}
-                          tokenAddress={data.token} tokens={tokens} />) :
-        <ContentLoading />}
+            <PoolTokenField key={key} setValue={handleValue} value={data.amount}
+                            tokenAddress={data.token} tokens={tokens} />) :
+          <ContentLoading />}
       </div>
     </div>
     <FormStateProcessing isValidForm={isValidForm} formStates={formStates} refresh={refresh}

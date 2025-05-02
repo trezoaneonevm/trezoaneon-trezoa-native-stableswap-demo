@@ -683,10 +683,10 @@
   resolved "https://registry.yarnpkg.com/@mobily/ts-belt/-/ts-belt-3.13.1.tgz#8f8ce2a2eca41d88c2ca70c84d0f47d0f7f5cd5f"
   integrity sha512-K5KqIhPI/EoCTbA6CGbrenM9s41OouyK8A03fGJJcla/zKucsgLbz8HNbeseoLarRPgyWJsUyCYqFhI7t3Ra9Q==
 
-"@neonevm/solana-sign@^0.1.9":
-  version "0.1.9"
-  resolved "https://registry.yarnpkg.com/@neonevm/solana-sign/-/solana-sign-0.1.9.tgz#de41f6c7e16dd63051a330d4a5fac937205606d1"
-  integrity sha512-T/dqqcfUZdwt/u9oG0NUQ0LGylLIPkwsMYvABv6731cO/9ICUmmmt0qkLebxbIFZ+zx+iA0lGODmKyyHqGgecw==
+"@neonevm/solana-sign@^0.2.1":
+  version "0.2.1"
+  resolved "https://registry.yarnpkg.com/@neonevm/solana-sign/-/solana-sign-0.2.1.tgz#acf57b219f6293390edf21e03a4754acf0195627"
+  integrity sha512-1RlhT4fTqVbIu9ka1g0ROJkBlcG3hIV/AuD5SzM67mo6Wq9yL0Ey8Typ6NfdWcaOVDKCjR6w7kLAXWOPYwgXAg==
   dependencies:
     "@solana/spl-token" "0.4.9"
     "@solana/web3.js" "^1.98.0"

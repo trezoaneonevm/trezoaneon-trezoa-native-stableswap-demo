@@ -1,13 +1,20 @@
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { useConnection, useWallet } from '@solana/wallet-adapter-react';
 import { Commitment, PublicKey, SendOptions, Transaction } from '@solana/web3.js';
 import { solanaTransactionLog } from '@neonevm/token-transfer-core';
-import { delay, log, logJson, NeonProxyRpcApi, SolanaNeonAccount } from '@neonevm/solana-sign';
+import {
+  delay,
+  log,
+  logJson,
+  NeonProxyRpcApi,
+  NeonProxyRpcInitData,
+  SolanaNeonAccount
+} from '@neonevm/solana-sign';
 import { useQueryClient } from '@tanstack/react-query';
 import { JsonRpcProvider } from 'ethers';
 import { simulateTransaction } from '../utils';
-import { PROXY_ENV, SOLANA_URL } from '../environments';
-import { poolService } from '../pools/services/pool.service.ts';
+import { NEON_CORE_API_RPC_URL, PROXY_ENV, SOLANA_URL } from '../environments';
+import { poolService } from '../pools/services/pool.service';
 
 export interface ProxyConnectionContextData {
   chainId: number;
@@ -22,30 +29,32 @@ export interface ProxyConnectionContextData {
 
 export const ProxyConnectionContext = createContext<ProxyConnectionContextData>({} as ProxyConnectionContextData);
 export const ProxyConnectionProvider = ({ children }: any) => {
-  const { connected, publicKey, signTransaction } = useWallet();
+  const { publicKey, signTransaction } = useWallet();
+  const [proxyState, setProxyState] = useState<NeonProxyRpcInitData>();
   const { connection } = useConnection();
   const queryClient = useQueryClient();
   let watchAccountId: number;
 
-  const { data: proxyState } = poolService.proxyState();
-  const {} = poolService.walletBalance(connection, publicKey!);
+  const proxyApi = useMemo(() => {
+    return new NeonProxyRpcApi(`${NEON_CORE_API_RPC_URL}/sol`);
+  }, []);
 
   const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
-    if (connected && publicKey && proxyState) {
-      return new SolanaNeonAccount(publicKey, proxyState.evmProgramAddress, proxyState.gasToken.tokenMintAddress, proxyState.chainId);
+    if (publicKey && proxyState) {
+      return new SolanaNeonAccount(publicKey, proxyState.programAddress, proxyState.tokenMintAddress, proxyState.chainId);
     }
     return null;
-  }, [connected, publicKey, proxyState]);
+  }, [publicKey, proxyState]);
 
-
-  const {} = poolService.neonWalletBalance(proxyState!, solanaUser!);
+  const {} = poolService.walletBalance(connection, publicKey!);
+  const {} = poolService.neonWalletBalance(proxyApi?.provider!, proxyState?.solanaUser!);
 
   const sendTransaction = async (transaction: Transaction, commitment: Commitment = 'confirmed', options?: SendOptions): Promise<string | undefined> => {
-    if (signTransaction) {
+    if (signTransaction && publicKey) {
       const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash(commitment);
       transaction.recentBlockhash = transaction.recentBlockhash ? transaction.recentBlockhash : blockhash;
       transaction.lastValidBlockHeight = transaction.lastValidBlockHeight ? transaction.lastValidBlockHeight : lastValidBlockHeight;
-      transaction.feePayer = solanaUser?.publicKey;
+      transaction.feePayer = publicKey!;
       const { value } = await simulateTransaction(connection, transaction, commitment);
       logJson(value.err);
       logJson(value.logs);
@@ -68,6 +77,14 @@ export const ProxyConnectionProvider = ({ children }: any) => {
 
   useEffect(() => {
     if (publicKey) {
+      proxyApi.init(publicKey).then(data => {
+        setProxyState(data);
+      });
+    }
+  }, [publicKey]);
+
+  useEffect(() => {
+    if (publicKey) {
       watchAccountId = connection.onAccountChange(publicKey, (accountInfo) => {
         const newBalance = accountInfo.lamports;
         queryClient.setQueryData(['walletBalance', publicKey.toString()], newBalance);
@@ -84,10 +101,10 @@ export const ProxyConnectionProvider = ({ children }: any) => {
     <ProxyConnectionContext.Provider value={{
       solanaUser: solanaUser!,
       chainId: proxyState?.chainId!,
-      tokenMint: proxyState?.gasToken.tokenMintAddress!,
-      neonEvmProgram: proxyState?.evmProgramAddress!,
-      proxyApi: proxyState?.proxyApi!,
-      provider: proxyState?.provider!,
+      tokenMint: proxyState?.tokenMintAddress!,
+      neonEvmProgram: proxyState?.programAddress!,
+      provider: proxyApi?.provider!,
+      proxyApi: proxyApi!,
       sendTransaction
     }}>
       {children}

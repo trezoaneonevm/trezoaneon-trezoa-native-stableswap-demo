@@ -1,20 +1,15 @@
-import { EstimateScheduledTransaction, PreparatorySolanaTransaction } from '@neonevm/solana-sign';
-import { TransactionInstruction } from '@solana/web3.js';
+import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/solana-sign';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { formatUnits } from 'ethers';
-import { CreatePoolParams, FormState, SwapTokensResponse } from '../../../models';
-import {
-  createMultipleTransactionWithGasFee,
-  estimateScheduledGas,
-  removeLiquidityData
-} from '../../../api';
+import { FormState, SwapTokensResponse } from '../../../models';
+import { removeLiquidityData } from '../../../api';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { FormStateProcessing } from '../FormStateProcessing/FormStateProcessing';
 import { poolService } from '../../services/pool.service';
 
 export function PoolWithdrawForm() {
-  const { provider, proxyApi, neonEvmProgram, solanaUser, chainId } = useProxyConnection();
+  const { provider, proxyApi, solanaUser } = useProxyConnection();
   const { poolAddress } = useParams();
   const { data: addresses } = poolService.addresses();
 
@@ -35,25 +30,21 @@ export function PoolWithdrawForm() {
   }, [poolInfo, solanaUser, poolBalance, isLoading, isFetching]);
 
   const createWithdrawMethod = async (nonce: number): Promise<SwapTokensResponse> => {
-    const params: CreatePoolParams = {
-      nonce,
-      neonEvmProgram,
-      solanaUser,
-      chainId
-    };
-    const transactions: EstimateScheduledTransaction[] = [];
     const preparatorySolanaTransactions: PreparatorySolanaTransaction[] = [];
-    const instructions: TransactionInstruction[] = [];
     const minAmounts: number[] = poolInfo!.coins.map(_ => 0);
     const liquidityData = removeLiquidityData(provider, poolAddress!, solanaUser.neonWallet, poolBalance, minAmounts);
-    transactions.push(liquidityData);
+    const transactionsData: TransactionData[] = [liquidityData];
 
-    const transactionGas = await estimateScheduledGas(proxyApi, {
-      scheduledSolanaPayer: solanaUser.publicKey.toBase58(),
-      transactions,
+    const transactionGas = await proxyApi.estimateScheduledTransactionGas({
+      solanaPayer: solanaUser.publicKey,
+      transactions: transactionsData,
       preparatorySolanaTransactions
     });
-    return createMultipleTransactionWithGasFee(params, transactionGas, transactions, instructions);
+    return proxyApi.createMultipleTransaction({
+      nonce,
+      transactionsData,
+      transactionGas
+    });
   };
 
   const formStates = useMemo<FormState[]>(() => {
@@ -69,11 +60,11 @@ export function PoolWithdrawForm() {
   }, [poolBalance, poolInfo]);
 
   const poolBalanceInfo = useMemo<string>(() => {
-    if (poolBalance && poolInfo) {
+    if (poolBalance && poolInfo && solanaUser) {
       return `Available: ${formatUnits(poolBalance, poolInfo.pool.decimals)} ${poolInfo.pool.symbol}`;
     }
     return `Available: 0`;
-  }, [poolBalance, poolInfo]);
+  }, [poolBalance, poolInfo, solanaUser]);
 
   const refresh = async () => {
     poolInfoUpdate();
@@ -84,9 +75,11 @@ export function PoolWithdrawForm() {
     <div className="form-group">
       <div className="flex flex-row justify-between gap-[10px]">
         <p>{poolBalanceInfo}</p>
-        {isFetching && <div className={'flex flex-row items-center justify-center w-[24px] h-[24px]'}>
-          <img className="animate-spin" src="/assets/icons/loading.svg" width="24px" height="24px" alt="" />
-        </div>}
+        {isFetching &&
+          <div className={'flex flex-row items-center justify-center w-[24px] h-[24px]'}>
+            <img className="animate-spin" src="/assets/icons/loading.svg" width="24px" height="24px"
+                 alt="" />
+          </div>}
       </div>
     </div>
     <FormStateProcessing isValidForm={isValidForm} formStates={formStates} refresh={refresh}

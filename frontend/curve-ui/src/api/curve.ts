@@ -1,4 +1,4 @@
-import { EstimateScheduledTransaction, NeonAddress } from '@neonevm/solana-sign';
+import { TransactionData, NeonAddress } from '@neonevm/solana-sign';
 import { Contract, Interface, parseUnits } from 'ethers';
 import { erc20ForSplAbi } from '../data';
 import { CSPLToken, SwapTokenData } from '../models';
@@ -14,7 +14,7 @@ export async function estimateStableSwapAmount(poolContract: Contract, poolToken
   return poolContract.get_dy(indexFrom, indexTo, fullAmountFrom);
 }
 
-export function approveTokenTransactionData(data: SwapTokenData): EstimateScheduledTransaction {
+export function approveTokenTransactionData(data: SwapTokenData): TransactionData {
   const {
     stableSwapPool,
     amountFrom,
@@ -31,7 +31,7 @@ export function approveTokenTransactionData(data: SwapTokenData): EstimateSchedu
   };
 }
 
-export async function swapTokenTransactionData(data: SwapTokenData): Promise<EstimateScheduledTransaction> {
+export async function swapTokenTransactionData(data: SwapTokenData): Promise<TransactionData> {
   const {
     amountFrom,
     tokenFrom,

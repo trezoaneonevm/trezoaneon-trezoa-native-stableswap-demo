@@ -1,4 +1,9 @@
-import { getProxyState, NeonAddress, ProxyApiState, SolanaAddress, SolanaNeonAccount } from '@neonevm/solana-sign';
+import {
+  NeonAddress,
+  NeonProxyRpcApi,
+  SolanaAddress,
+  SolanaNeonAccount
+} from '@neonevm/solana-sign';
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
 import { Connection, PublicKey, TokenAmount } from '@solana/web3.js';
 import { Contract, formatUnits, isAddress, JsonRpcProvider } from 'ethers';
@@ -6,7 +11,7 @@ import { curveStableSwapPoolAbi } from '../../data';
 import { getTokenBalance } from '../../utils';
 import { CSPLToken, PoolTokensResponse, TokensList } from '../../models';
 import { getPoolCoins, getPoolInfo, getPoolList, getTokenInfo, getTokensList } from '../../api';
-import { NEON_CORE_API_RPC_URL, PROXY_ENV } from '../../environments';
+import { PROXY_ENV } from '../../environments';
 
 export const enum PoolServiceKey {
   proxyState = 'proxyState',
@@ -22,10 +27,11 @@ export const enum PoolServiceKey {
 }
 
 export class PoolService {
-  proxyState() {
+  proxyInit(proxyApi: NeonProxyRpcApi, publicKey: PublicKey) {
     return useQuery({
       queryKey: [PoolServiceKey.proxyState],
-      queryFn: () => getProxyState(`${NEON_CORE_API_RPC_URL}/sol`),
+      queryFn: () => proxyApi.init(publicKey),
+      enabled: !!proxyApi && !!publicKey,
       staleTime: 0
     });
   }
@@ -70,7 +76,7 @@ export class PoolService {
 
   tokenBalance(connection: Connection, publicKey: PublicKey, addressSPL: SolanaAddress) {
     return useQuery<TokenAmount>({
-      queryKey: [PoolServiceKey.tokenBalance, addressSPL],
+      queryKey: [PoolServiceKey.tokenBalance, publicKey, addressSPL],
       queryFn: () => getTokenBalance(connection, publicKey, addressSPL),
       enabled: !!publicKey && !!addressSPL
     });
@@ -118,19 +124,19 @@ export class PoolService {
     });
   }
 
-  neonWalletBalance(proxyState: ProxyApiState, solanaUser: SolanaNeonAccount) {
+  neonWalletBalance(provider: JsonRpcProvider, solanaUser: SolanaNeonAccount) {
     return useQuery({
       queryKey: [PoolServiceKey.neonWalletBalance, solanaUser?.neonWallet],
       queryFn: async ({ queryKey }): Promise<bigint> => {
         const [_, neonAddress] = queryKey;
-        const balance = await proxyState?.provider.getBalance(neonAddress!);
+        const balance = await provider.getBalance(neonAddress!);
         if (balance) {
           console.log(`${neonAddress}: ${formatUnits(balance.toString())} SOL`);
           return balance;
         }
         return 0n;
       },
-      enabled: !!proxyState && !!solanaUser
+      enabled: !!provider && !!solanaUser
     });
   }
 }
