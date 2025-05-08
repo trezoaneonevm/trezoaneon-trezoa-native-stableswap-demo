@@ -1,4 +1,4 @@
-# The Neon Solana signature demo for Curve 
+# Neon Solana Native StableSwap Demo
 
 For start ui should add `.env` (see `.env.example`).
 

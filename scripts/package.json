@@ -1,7 +1,7 @@
 {
-  "name": "neon-curve-hardhat-scripts",
+  "name": "neon-stableswap-demo-hardhat-scripts",
   "version": "1.0.0",
-  "description": "A set of hardhat scripts to demonstrate interactions with Curve protocol pools deployed on NeonEVM\"",
+  "description": "A set of hardhat scripts to demonstrate interactions with Curve-based stableswap pools deployed on NeonEVM.",
   "main": "hardhat.config.js",
   "scripts": {
     "create_stableswap": "npx hardhat run ./create_stableswap_pool.js --network curvestand",

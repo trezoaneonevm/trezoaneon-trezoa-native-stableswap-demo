@@ -1,6 +1,8 @@
-# Neon Curve Solana Signature Demo
+# Neon Solana Native StableSwap Demo
 
 A demonstration of token swaps in Neon EVM using Solana signature verification, showcasing how users with Solana wallets can interact with EVM smart contracts on Neon EVM.
+
+This demo is based on EVM smart contracts from Curve. See [Curve documentation](https://github.com/curvefi/curve-core) for more details.
 
 ## About this Demo
 

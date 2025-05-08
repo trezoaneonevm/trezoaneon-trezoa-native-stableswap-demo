@@ -26,7 +26,7 @@ const Header = () => {
       <div className={'flex flex-row items-center justify-center gap-[16px]'}>
         <NavLink className="logo" to={'/'}>
           <img src="/assets/logo.svg" width="32" height="32" alt="Neon" />
-          <span><strong>Swap</strong> Demo</span>
+          <span><strong>StableSwap</strong> Demo</span>
           <span>[{PROXY_ENV}]</span>
         </NavLink>
         <div className={`flex flex-row items-center justify-center`}>
