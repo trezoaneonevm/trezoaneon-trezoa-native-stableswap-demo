@@ -14,38 +14,38 @@ interface ICallSolana {
     bool is_writable;
   }
 
-  // Returns Solana address for Neon address.
-  // Calculates as PDA([ACCOUNT_SEED_VERSION, Neon-address], evm_loader_id)
+  // Returns Trezoa address for Trezoaneon address.
+  // Calculates as PDA([ACCOUNT_SEED_VERSION, Trezoaneon-address], evm_loader_id)
   function getNeonAddress(address) external view returns (bytes32);
 
 
-  // Returns Solana address of resource for contracts.
+  // Returns Trezoa address of resource for contracts.
   // Calculates as PDA([ACCONT_SEED_VERSION, "ContractData", msg.sender, salt], evm_loader_id)
   function getResourceAddress(bytes32 salt) external view returns (bytes32);
 
 
   // Creates resource with specified salt.
-  // Return the Solana address of the created resource (see `getResourceAddress`)
+  // Return the Trezoa address of the created resource (see `getResourceAddress`)
   function createResource(bytes32 salt, uint64 space, uint64 lamports, bytes32 owner) external returns (bytes32);
 
 
-  // Returns Solana PDA generated from specified program_id and seeds
+  // Returns Trezoa PDA generated from specified program_id and seeds
   function getSolanaPDA(bytes32 program_id, bytes memory seeds) external view returns (bytes32);
 
 
-  // Returns Solana address of the external authority.
+  // Returns Trezoa address of the external authority.
   // Calculates as PDA([ACCOUNT_SEED_VERSION, "AUTH", msg.sender, salt], evm_loader_id)
   function getExtAuthority(bytes32 salt) external view returns (bytes32); // delegatePDA
 
 
-  // Return Solana address for payer account (if instruction required some account to funding new created accounts)
+  // Return Trezoa address for payer account (if instruction required some account to funding new created accounts)
   // Calculates as PDA([ACCOUNT_SEED_VERSION, "PAYER", msg.sender], evm_loader_id)
   function getPayer() external view returns (bytes32);
 
 
-  // Execute the instruction with a call to the Solana program.
+  // Execute the instruction with a call to the Trezoa program.
   // Guarantees successful execution of call after a success return.
-  // Note: If the call was unsuccessful, the transaction fails (due to Solana's behaviour).
+  // Note: If the call was unsuccessful, the transaction fails (due to Trezoa's behaviour).
   // The `lamports` parameter specifies the amount of lamports that can be required to create new accounts during execution.
   //   This lamports transferred to `payer`-account (see `getPayer()` function) before the call.
   // - `instruction` - instruction which should be executed
@@ -54,9 +54,9 @@ interface ICallSolana {
   function execute(uint64 lamports, Instruction memory instruction) external returns (bytes memory);
 
 
-  // Execute the instruction with call to the Solana program.
+  // Execute the instruction with call to the Trezoa program.
   // Guarantees successful execution of call after a success return.
-  // Note: If the call was unsuccessful, the transaction fails (due to Solana's behaviour).
+  // Note: If the call was unsuccessful, the transaction fails (due to Trezoa's behaviour).
   // The `lamports` parameter specifies the amount of lamports that can be required to create new accounts during execution.
   //   This lamports transferred to `payer`-account (see `getPayer()` function) before the call.
   // - `salt` - the salt to generate an address of external authority (see `getExtAuthority()` function)
@@ -66,9 +66,9 @@ interface ICallSolana {
   function executeWithSeed(uint64 lamports, bytes32 salt, Instruction memory instruction) external returns (bytes memory);
 
 
-  // Execute the instruction with a call to the Solana program.
+  // Execute the instruction with a call to the Trezoa program.
   // Guarantees successful execution of call after a success return.
-  // Note: If the call was unsuccessful, the transaction fails (due to Solana's behaviour).
+  // Note: If the call was unsuccessful, the transaction fails (due to Trezoa's behaviour).
   // The `lamports` parameter specifies the amount of lamports that can be required to create new accounts during execution.
   //   This lamports transferred to `payer`-account (see `getPayer()` function) before the call.
   // - `instruction` - bincode serialized instruction which should be executed
@@ -77,9 +77,9 @@ interface ICallSolana {
   function execute(uint64 lamports, bytes memory instruction) external returns (bytes memory);
 
 
-  // Execute the instruction with call to the Solana program.
+  // Execute the instruction with call to the Trezoa program.
   // Guarantees successful execution of call after a success return.
-  // Note: If the call was unsuccessful, the transaction fails (due to Solana's behaviour).
+  // Note: If the call was unsuccessful, the transaction fails (due to Trezoa's behaviour).
   // The `lamports` parameter specifies the amount of lamports that can be required to create new accounts during execution.
   //   This lamports transferred to `payer`-account (see `getPayer()` function) before the call.
   // - `salt` - the salt to generate an address of external authority (see `getExtAuthority()` function)
@@ -90,7 +90,7 @@ interface ICallSolana {
 
 
   // Returns the program_id and returned data of the last executed instruction (if no return data was set returns zeroed bytes)
-  // For more information see: https://docs.rs/solana-program/latest/solana_program/program/fn.get_return_data.html
+  // For more information see: https://docs.rs/trezoa-program/latest/solana_program/program/fn.get_return_data.html
   // Note: This method should be called after a call to `execute`/`executeWithSeed` methods
   function getReturnData() external view returns (bytes32, bytes memory);
 }
@@ -98,7 +98,7 @@ interface ICallSolana {
 
 /* Note:
     For `execute`/`executeWithSeed` methods which gets instruction in bincode serialized format
-    the instruction should be serialized according to Solana bincode serialize rules. It requires
+    the instruction should be serialized according to Trezoa bincode serialize rules. It requires
     serialized data in the following form:
 
     program_id as bytes32
@@ -107,7 +107,7 @@ interface ICallSolana {
         is_signer as bool
         is_writable as bool
     len(data) as uint64le
-        data (see instruction to Solana program)
+        data (see instruction to Trezoa program)
 
 The optimized way to serailize instruction is write this code on the solidity assembler.
 To perform a call to `execute()` and `executeWithSeed()` methods the next code-sample can be helpful:
@@ -161,7 +161,7 @@ To perform a call to `execute()` and `executeWithSeed()` methods the next code-s
             pos := add(pos, 8)
 
             // instruction_data: InitializeAccount
-            mstore8(pos, 1)           // Use Solana program instruction to detailed info
+            mstore8(pos, 1)           // Use Trezoa program instruction to detailed info
             pos := add(pos, 1)
 
             mstore(size_pos, sub(sub(pos, size_pos), 32))  // write the size of serialized instruction

@@ -28,7 +28,7 @@ library QueryAccount {
   }
 
   /**
-   * @dev Returns the account's owner Solana address.
+   * @dev Returns the account's owner Trezoa address.
      * @param solana_address Address of an account.
      */
   function owner(uint256 solana_address) internal view returns (bool,  bytes memory) {

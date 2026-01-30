@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.28;
 
-import {ERC20ForSplBackbone, ERC20ForSpl, ERC20ForSplMintable} from './ERC20ForSPL.sol';
+import {ERC20ForSplBackbone, ERC20ForSpl, ERC20ForSplMintable} from './ERC20ForSPL.trz';
 
 
 /// @title ERC20ForSplFactory
 /// @author https://twitter.com/mnedelchev_
 /// @notice This contract serves as a factory to deploy ERC20ForSpl or ERC20ForSplMintable smart contracts.
-/// @notice ERC20ForSpl is used for the creation of Solidity smart contract interface of already existing SPLToken on Solana.
-/// @notice ERC20ForSplMintable mints new SPLToken on Solana and creates Solidity smart contract interface for it.
+/// @notice ERC20ForSpl is used for the creation of Solidity smart contract interface of already existing TPLToken on Trezoa.
+/// @notice ERC20ForSplMintable mints new TPLToken on Trezoa and creates Solidity smart contract interface for it.
 contract ERC20ForSplFactory {
   mapping(bytes32 => address) public getErc20ForSpl;
   address[] public allErc20ForSpl;
@@ -23,8 +23,8 @@ contract ERC20ForSplFactory {
   /// @dev Custom error indicating that the create2 deploying request of the Erc20ForSplMintable interface has failed
   error ERC20ForSplMintableNotCreated();
 
-  /// @notice Creation of Solidity smart contract interface of already existing SPLToken on Solana
-  /// @param _mint The Solana-like address of the Token Mint on Solana in bytes32 format
+  /// @notice Creation of Solidity smart contract interface of already existing TPLToken on Trezoa
+  /// @param _mint The Trezoa-like address of the Token Mint on Trezoa in bytes32 format
   function createErc20ForSpl(bytes32 _mint) external returns (address erc20spl) {
     require(getErc20ForSpl[_mint] == address(0), ERC20ForSplAlreadyExists(_mint));
 
@@ -43,10 +43,10 @@ contract ERC20ForSplFactory {
     emit ERC20ForSplCreated(_mint, erc20spl, allErc20ForSpl.length);
   }
 
-  /// @notice Minting a new SPLToken on Solana and creating a Solidity smart contract interface pointing to the SPLToken
-  /// @param _name The name of the SPLToken. This data is being stored inside the Metaplex program on Solana
-  /// @param _symbol The symbol of the SPLToken. This data is being stored inside the Metaplex program on Solana
-  /// @param _decimals The decimals of the SPLToken on Solana
+  /// @notice Minting a new TPLToken on Trezoa and creating a Solidity smart contract interface pointing to the TPLToken
+  /// @param _name The name of the TPLToken. This data is being stored inside the Trezoaplex program on Trezoa
+  /// @param _symbol The symbol of the TPLToken. This data is being stored inside the Trezoaplex program on Trezoa
+  /// @param _decimals The decimals of the TPLToken on Trezoa
   /// @param _mint_authority The owner of the ERC20ForSPLMintable contract, which has the permissions to mint new tokens
   function createErc20ForSplMintable(string memory _name, string memory _symbol, uint8 _decimals, address _mint_authority) external returns (address erc20spl) {
     bytes memory bytecode = abi.encodePacked(type(ERC20ForSplMintable).creationCode, abi.encode(_name, _symbol, _decimals, _mint_authority));
