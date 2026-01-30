@@ -57,7 +57,7 @@ module.exports = {
       gasPrice: "auto",
     },
     neonmainnet: {
-      url: "https://neon-proxy-mainnet.solana.p2p.org",
+      url: "https://trezoaneon-proxy-mainnet.trezoa.p2p.org",
       accounts: [process.env.DEPLOYER_PRIVATE_KEY, process.env.ADMIN_PRIVATE_KEY, process.env.USER_PRIVATE_KEY],
       chainId: 245022934,
       allowUnlimitedContractSize: false,

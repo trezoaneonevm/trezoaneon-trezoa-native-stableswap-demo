@@ -1,4 +1,4 @@
-import { log } from '@neonevm/solana-sign';
+import { log } from '@neonevm/trezoa-sign';
 
 export function prepareHeaders(headersData: Record<string, string>): [Headers, string] {
   const headers = new Headers();

@@ -1,5 +1,5 @@
 {
-  "name": "neon-stableswap-demo-hardhat-scripts",
+  "name": "trezoaneon-stableswap-demo-hardhat-scripts",
   "version": "1.0.0",
   "description": "A set of hardhat scripts to demonstrate interactions with Curve-based stableswap pools deployed on NeonEVM.",
   "main": "hardhat.config.js",
@@ -18,8 +18,8 @@
   "dependencies": {
     "@nomicfoundation/hardhat-toolbox": "^5.0.0",
     "@openzeppelin/contracts": "^5.2.0",
-    "@solana/spl-token": "0.4.9",
-    "@solana/web3.js": "^1.98.0",
+    "@trezoa/tpl-token": "0.4.9",
+    "@trezoa/web3.js": "^1.98.0",
     "bs58": "^6.0.0",
     "dotenv": "^16.4.7",
     "hardhat": "^2.22.19"

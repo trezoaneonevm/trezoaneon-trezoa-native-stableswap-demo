@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ScheduledTransactionStatus } from '@neonevm/solana-sign';
+import { ScheduledTransactionStatus } from '@neonevm/trezoa-sign';
 import { PROXY_ENV, SOLANA_URL } from '../../../environments';
 import { FormState } from '../../../models';
 import './SwapState.css';
@@ -61,8 +61,8 @@ export function SwapState(props: Props) {
 
   const explorerUrl = useMemo(() => {
     const solscan = `https://solscan.io/tx/${formState.signature}?cluster=devnet`;
-    const solana = `https://explorer.solana.com/tx/${formState.signature}?cluster=custom&customUrl=${SOLANA_URL}`;
-    return PROXY_ENV === 'devnet' ? solscan : solana;
+    const trezoa = `https://explorer.trezoa.com/tx/${formState.signature}?cluster=custom&customUrl=${SOLANA_URL}`;
+    return PROXY_ENV === 'devnet' ? solscan : trezoa;
   }, [formState.signature]);
 
   const handleStart = async (): Promise<void> => {
@@ -81,8 +81,8 @@ export function SwapState(props: Props) {
   };
 
   const txLink = (trx: ScheduledTransactionStatus): string => {
-    const neon = PROXY_ENV === 'mainnet' ? 'neon' : 'neon-devnet';
-    return `https://${neon}.blockscout.com/tx/${trx.transactionHash}`;
+    const trezoaneon = PROXY_ENV === 'mainnet' ? 'trezoaneon' : 'trezoaneon-devnet';
+    return `https://${trezoaneon}.blockscout.com/tx/${trx.transactionHash}`;
   };
 
   return (

@@ -1,11 +1,11 @@
-import { Connection, PublicKey, TransactionInstruction } from '@solana/web3.js';
+import { Connection, PublicKey, TransactionInstruction } from '@trezoa/web3.js';
 import {
   createApproveInstruction,
   createAssociatedTokenAccountInstruction,
   getAccount,
   getAssociatedTokenAddressSync
-} from '@solana/spl-token';
-import { neonWalletProgramAddress, SolanaNeonAccount } from '@neonevm/solana-sign';
+} from '@trezoa/tpl-token';
+import { neonWalletProgramAddress, SolanaNeonAccount } from '@neonevm/trezoa-sign';
 import { toFullAmount } from '@neonevm/token-transfer-core';
 import { CSPLToken } from '../models';
 

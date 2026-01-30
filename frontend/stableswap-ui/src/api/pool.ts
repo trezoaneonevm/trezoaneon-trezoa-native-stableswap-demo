@@ -1,4 +1,4 @@
-import { HexString, NeonAddress, TransactionData } from '@neonevm/solana-sign';
+import { HexString, NeonAddress, TransactionData } from '@neonevm/trezoa-sign';
 import { Contract, ethers, JsonRpcProvider } from 'ethers';
 import { curveStableSwapFactoryAbi, curveStableSwapPoolAbi, erc20ForSplAbi } from '../data';
 import { CSPLToken, PoolInfo, PoolTokensResponse, StableSwapPoolFormData } from '../models';

@@ -1,4 +1,4 @@
-import { NeonAddress } from '@neonevm/solana-sign';
+import { NeonAddress } from '@neonevm/trezoa-sign';
 import { useEffect, useState } from 'react';
 import { CSPLToken } from '../../../models';
 import { tokenIcons } from '../../../data';

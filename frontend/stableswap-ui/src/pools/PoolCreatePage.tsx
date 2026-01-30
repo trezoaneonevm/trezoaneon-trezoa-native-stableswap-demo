@@ -1,4 +1,4 @@
-import { TransactionData } from '@neonevm/solana-sign';
+import { TransactionData } from '@neonevm/trezoa-sign';
 import { useMemo } from 'react';
 import { Contract } from 'ethers';
 import { PoolForm } from './components/PoolForm/PoolForm';

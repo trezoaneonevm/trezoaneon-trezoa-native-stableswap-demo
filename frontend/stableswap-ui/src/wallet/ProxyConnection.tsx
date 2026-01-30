@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { Commitment, PublicKey, SendOptions, Transaction } from '@solana/web3.js';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
+import { Commitment, PublicKey, SendOptions, Transaction } from '@trezoa/web3.js';
 import { solanaTransactionLog } from '@neonevm/token-transfer-core';
 import {
   delay,
@@ -9,7 +9,7 @@ import {
   NeonProxyRpcApi,
   NeonProxyRpcInitData,
   SolanaNeonAccount
-} from '@neonevm/solana-sign';
+} from '@neonevm/trezoa-sign';
 import { useQueryClient } from '@tanstack/react-query';
 import { JsonRpcProvider } from 'ethers';
 import { simulateTransaction } from '../utils';
@@ -36,7 +36,7 @@ export const ProxyConnectionProvider = ({ children }: any) => {
   let watchAccountId: number;
 
   const proxyApi = useMemo(() => {
-    return new NeonProxyRpcApi(`${NEON_CORE_API_RPC_URL}/sol`);
+    return new NeonProxyRpcApi(`${NEON_CORE_API_RPC_URL}/trz`);
   }, []);
 
   const solanaUser = useMemo<SolanaNeonAccount | null>(() => {
@@ -70,7 +70,7 @@ export const ProxyConnectionProvider = ({ children }: any) => {
       } else {
         await delay(5e3);
       }
-      log(`https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${SOLANA_URL}`);
+      log(`https://explorer.trezoa.com/tx/${signature}?cluster=custom&customUrl=${SOLANA_URL}`);
       return signature;
     }
   };

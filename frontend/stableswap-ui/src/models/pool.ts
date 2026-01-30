@@ -1,5 +1,5 @@
-import { NeonAddress, SolanaNeonAccount } from '@neonevm/solana-sign';
-import { PublicKey } from '@solana/web3.js';
+import { NeonAddress, SolanaNeonAccount } from '@neonevm/trezoa-sign';
+import { PublicKey } from '@trezoa/web3.js';
 import { CSPLToken, TransactionGas } from './index.ts';
 
 export interface PoolInfo {

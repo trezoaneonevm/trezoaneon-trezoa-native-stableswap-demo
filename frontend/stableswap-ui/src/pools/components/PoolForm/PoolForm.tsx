@@ -1,5 +1,5 @@
 import { ChangeEvent, FC, useEffect, useMemo, useState } from 'react';
-import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/solana-sign';
+import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/trezoa-sign';
 import { CSPLToken, FormState, StableSwapPoolFormData, SwapTokensResponse } from '../../../models';
 import { PoolTokenSelect } from '../PoolTokenSelect/PoolTokenSelect';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';

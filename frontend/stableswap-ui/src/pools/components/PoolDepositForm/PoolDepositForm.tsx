@@ -3,9 +3,9 @@ import {
   PreparatorySolanaTransaction,
   prepareSolanaInstruction,
   TransactionData
-} from '@neonevm/solana-sign';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { TransactionInstruction } from '@solana/web3.js';
+} from '@neonevm/trezoa-sign';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
+import { TransactionInstruction } from '@trezoa/web3.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { parseUnits } from 'ethers';

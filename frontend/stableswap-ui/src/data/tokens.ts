@@ -1,6 +1,6 @@
 export const tokenIcons: Record<string, string> = {
-  sol: 'sol.svg',
-  neon: 'neon.svg',
+  trz: 'trz.svg',
+  trezoaneon: 'trezoaneon.svg',
   tstn: 'tstn.png',
   usdc: 'usdc.svg',
   usdt: 'usdt.svg',

@@ -1,10 +1,10 @@
 require('dotenv').config();
 const { ethers, network } = require('hardhat');
-const { Transaction, PublicKey, LAMPORTS_PER_SOL } = require('@solana/web3.js');
+const { Transaction, PublicKey, LAMPORTS_PER_SOL } = require('@trezoa/web3.js');
 const {
   createAssociatedTokenAccountInstruction,
   getAssociatedTokenAddressSync, createTransferInstruction
-} = require('@solana/spl-token');
+} = require('@trezoa/tpl-token');
 const { existsSync, mkdirSync, writeFileSync } = require('fs');
 const { join } = require('path');
 const { default: bs58 } = require('bs58');
@@ -37,7 +37,7 @@ async function airdropNEON(address, amount) {
     body: JSON.stringify({ 'amount': amount, 'wallet': address }),
     headers: { 'Content-Type': 'application/json' }
   });
-  console.log('\nAirdropping ' + ethers.formatUnits(amount.toString(), 0) + ' NEON to ' + address);
+  console.log('\nAirdropping ' + ethers.formatUnits(amount.toString(), 0) + ' TREZOANEON to ' + address);
   await asyncTimeout(3000);
 }
 
@@ -61,7 +61,7 @@ async function deployERC20ForSPLFactory() {
   if (!config.erc20forspl_factory[network.name]) {
     console.log('\nDeployer address: ' + deployer.address);
     deployerBalance = BigInt(await ethers.provider.getBalance(deployer.address));
-    console.log('\nDeployer balance: ' + ethers.formatUnits(deployerBalance.toString(), 18) + ' NEON');
+    console.log('\nDeployer balance: ' + ethers.formatUnits(deployerBalance.toString(), 18) + ' TREZOANEON');
 
     console.log('\nDeploying ERC20ForSPLFactory contract to ' + network.name + '...');
     erc20ForSPLFactory = await erc20ForSPLFactoryContractFactory.deploy();
@@ -130,7 +130,7 @@ async function sendSolanaTransaction(connection, transaction, signers, confirm =
     const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash();
     await connection.confirmTransaction({ blockhash, lastValidBlockHeight, signature });
   }
-  console.log(`https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_URL}`);
+  console.log(`https://explorer.trezoa.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_URL}`);
   return signature;
 }
 
@@ -245,12 +245,12 @@ async function transferSolToMemberWallet(connection, memberWallet, amount, delay
   const fullAmount = amount * LAMPORTS_PER_SOL;
   let balance = await connection.getBalance(memberWallet);
   if (fullAmount > balance) {
-    console.log(`Airdrop: ${memberWallet.toBase58()} => ${amount} SOL`);
+    console.log(`Airdrop: ${memberWallet.toBase58()} => ${amount} TRZ`);
     await connection.requestAirdrop(memberWallet, fullAmount);
     await asyncTimeout(delay);
     balance = await connection.getBalance(memberWallet);
   }
-  console.log(`Wallet balance: ${memberWallet.toBase58()} - ${balance / LAMPORTS_PER_SOL} SOL`);
+  console.log(`Wallet balance: ${memberWallet.toBase58()} - ${balance / LAMPORTS_PER_SOL} TRZ`);
 }
 
 function writeToFile(fileName, data, distPath = 'artifacts') {

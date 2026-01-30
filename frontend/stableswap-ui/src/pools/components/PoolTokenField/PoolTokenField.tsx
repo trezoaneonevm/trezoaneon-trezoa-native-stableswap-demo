@@ -1,4 +1,4 @@
-import { NeonAddress } from '@neonevm/solana-sign';
+import { NeonAddress } from '@neonevm/trezoa-sign';
 import { formatUnits } from 'ethers';
 import { useMemo } from 'react';
 import AmountInput from 'react-currency-input-field';
@@ -6,7 +6,7 @@ import { tokenIcons } from '../../../data';
 import './PoolTokenField.css';
 import { CSPLToken } from '../../../models';
 import { poolService } from '../../services/pool.service.ts';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
 
 type Props = {
   value: string;

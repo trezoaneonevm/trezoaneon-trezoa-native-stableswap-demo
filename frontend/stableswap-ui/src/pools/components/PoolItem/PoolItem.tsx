@@ -1,4 +1,4 @@
-import { NeonAddress } from '@neonevm/solana-sign';
+import { NeonAddress } from '@neonevm/trezoa-sign';
 import { useNavigate } from 'react-router';
 import { formatUnits } from 'ethers';
 import { useMemo } from 'react';

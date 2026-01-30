@@ -1,5 +1,5 @@
-import { NeonAddress } from '@neonevm/solana-sign';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { NeonAddress } from '@neonevm/trezoa-sign';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
 import { formatUnits } from 'ethers';
 import { MouseEvent, useMemo, useState } from 'react';
 import { TokensModal } from '../TokensModal/TokensModal';

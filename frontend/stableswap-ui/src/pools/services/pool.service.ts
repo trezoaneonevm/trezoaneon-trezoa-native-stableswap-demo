@@ -3,9 +3,9 @@ import {
   NeonProxyRpcApi,
   SolanaAddress,
   SolanaNeonAccount
-} from '@neonevm/solana-sign';
+} from '@neonevm/trezoa-sign';
 import { useQueries, useQuery, UseQueryResult } from '@tanstack/react-query';
-import { Connection, PublicKey, TokenAmount } from '@solana/web3.js';
+import { Connection, PublicKey, TokenAmount } from '@trezoa/web3.js';
 import { Contract, formatUnits, isAddress, JsonRpcProvider } from 'ethers';
 import { curveStableSwapPoolAbi } from '../../data';
 import { getTokenBalance } from '../../utils';
@@ -131,7 +131,7 @@ export class PoolService {
         const [_, neonAddress] = queryKey;
         const balance = await provider.getBalance(neonAddress!);
         if (balance) {
-          console.log(`${neonAddress}: ${formatUnits(balance.toString())} SOL`);
+          console.log(`${neonAddress}: ${formatUnits(balance.toString())} TRZ`);
           return balance;
         }
         return 0n;

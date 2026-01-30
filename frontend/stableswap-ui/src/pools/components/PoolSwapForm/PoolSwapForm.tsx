@@ -1,10 +1,10 @@
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
-import { TokenAmount, TransactionInstruction } from '@solana/web3.js';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
+import { TokenAmount, TransactionInstruction } from '@trezoa/web3.js';
 import {
   delay,
   PreparatorySolanaTransaction,
   prepareSolanaInstruction
-} from '@neonevm/solana-sign';
+} from '@neonevm/trezoa-sign';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 import { Contract, formatUnits } from 'ethers';

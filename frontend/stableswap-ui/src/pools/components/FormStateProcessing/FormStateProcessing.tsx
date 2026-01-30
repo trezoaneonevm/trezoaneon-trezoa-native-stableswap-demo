@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { delay, log, logJson } from '@neonevm/solana-sign';
-import { useWallet } from '@solana/wallet-adapter-react';
+import { delay, log, logJson } from '@neonevm/trezoa-sign';
+import { useWallet } from '@trezoa/wallet-adapter-react';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
 import { FormState } from '../../../models';
 import { FormError } from '../FormError/FormError.tsx';

@@ -1,6 +1,6 @@
-# Neon Solana Native StableSwap Demo
+# Trezoaneon Trezoa Native StableSwap Demo
 
-A demonstration of token swaps in Neon EVM using Solana signature verification, showcasing how users with Solana wallets can interact with EVM smart contracts on Neon EVM.
+A demonstration of token swaps in Trezoaneon EVM using Trezoa signature verification, showcasing how users with Trezoa wallets can interact with EVM smart contracts on Trezoaneon EVM.
 
 This demo is based on EVM smart contracts from Curve. See [Curve documentation](https://github.com/curvefi/curve-core) for more details.
 
@@ -8,11 +8,11 @@ This demo is based on EVM smart contracts from Curve. See [Curve documentation](
 
 ### Purpose
 
-This demo demonstrates that users with a Solana wallet can, through this SDK, interact with EVM smart contracts on the Neon EVM.
+This demo demonstrates that users with a Trezoa wallet can, through this SDK, interact with EVM smart contracts on the Trezoaneon EVM.
 
-The demo showcases how to perform token swaps in Neon EVM via the Solana signer library, integrating Solana's native tokens and user base with Neon EVM's smart contract environment.
+The demo showcases how to perform token swaps in Trezoaneon EVM via the Trezoa signer library, integrating Trezoa's native tokens and user base with Trezoaneon EVM's smart contract environment.
 
-For more information, visit the [Solana Native documentation](https://neonevm.org/docs/composability/sdk_solana_native).
+For more information, visit the [Trezoa Native documentation](https://neonevm.org/docs/composability/sdk_solana_native).
 
 ### How It Works
 
@@ -39,9 +39,9 @@ For more information, visit the [Solana Native documentation](https://neonevm.or
 
 ## Additional Resources
 
-- [Solana Native SDK Documentation](https://neonevm.org/docs/composability/sdk_solana_native)
-- [Neon EVM Documentation](https://neonevm.org/docs/quick_start)
-- [Solana Documentation](https://solana.com/docs)
+- [Trezoa Native SDK Documentation](https://neonevm.org/docs/composability/sdk_solana_native)
+- [Trezoaneon EVM Documentation](https://neonevm.org/docs/quick_start)
+- [Trezoa Documentation](https://trezoa.com/docs)
 
 ## License
 

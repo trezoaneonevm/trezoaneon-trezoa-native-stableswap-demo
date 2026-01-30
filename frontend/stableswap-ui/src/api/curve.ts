@@ -1,4 +1,4 @@
-import { TransactionData, NeonAddress } from '@neonevm/solana-sign';
+import { TransactionData, NeonAddress } from '@neonevm/trezoa-sign';
 import { Contract, Interface, parseUnits } from 'ethers';
 import { erc20ForSplAbi } from '../data';
 import { CSPLToken, SwapTokenData } from '../models';

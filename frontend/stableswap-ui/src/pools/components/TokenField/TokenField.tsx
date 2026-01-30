@@ -1,4 +1,4 @@
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
 import { useMemo, useState } from 'react';
 import AmountInput from 'react-currency-input-field';
 import { Big } from 'big.js';

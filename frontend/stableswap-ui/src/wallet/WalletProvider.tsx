@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
-import { ConnectionProvider, WalletProvider } from '@solana/wallet-adapter-react';
-import { WalletModalProvider } from '@solana/wallet-adapter-react-ui';
-import '@solana/wallet-adapter-react-ui/styles.css';
+import { ConnectionProvider, WalletProvider } from '@trezoa/wallet-adapter-react';
+import { WalletModalProvider } from '@trezoa/wallet-adapter-react-ui';
+import '@trezoa/wallet-adapter-react-ui/styles.css';
 import { SOLANA_URL } from '../environments';
 import { ProxyConnectionProvider } from './ProxyConnection';
 

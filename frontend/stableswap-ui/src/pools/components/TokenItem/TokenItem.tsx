@@ -1,5 +1,5 @@
-import { delay } from '@neonevm/solana-sign';
-import { useConnection, useWallet } from '@solana/wallet-adapter-react';
+import { delay } from '@neonevm/trezoa-sign';
+import { useConnection, useWallet } from '@trezoa/wallet-adapter-react';
 import { useMemo, useState } from 'react';
 import { CSPLToken } from '../../../models';
 import { useProxyConnection } from '../../../wallet/ProxyConnection';
@@ -15,7 +15,7 @@ import {
 import { lastAridropTransactionState, tokenAirdropTransaction } from '../../../api';
 import { poolService } from '../../services/pool.service';
 import './TokenItem.css';
-import { Transaction } from '@solana/web3.js';
+import { Transaction } from '@trezoa/web3.js';
 import bs58 from 'bs58';
 
 const TRANSACTION_INTERVAL = 60;

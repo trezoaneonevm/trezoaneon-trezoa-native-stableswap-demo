@@ -1,4 +1,4 @@
-# Neon Solana Native StableSwap Demo
+# Trezoaneon Trezoa Native StableSwap Demo
 
 For start ui should add `.env` (see `.env.example`).
 

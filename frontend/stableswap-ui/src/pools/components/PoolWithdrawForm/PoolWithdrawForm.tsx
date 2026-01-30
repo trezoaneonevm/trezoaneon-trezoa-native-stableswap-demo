@@ -1,4 +1,4 @@
-import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/solana-sign';
+import { PreparatorySolanaTransaction, TransactionData } from '@neonevm/trezoa-sign';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { formatUnits } from 'ethers';

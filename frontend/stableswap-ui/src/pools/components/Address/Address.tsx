@@ -1,4 +1,4 @@
-import { NeonAddress } from '@neonevm/solana-sign';
+import { NeonAddress } from '@neonevm/trezoa-sign';
 import { useMemo } from 'react';
 import { copyContent } from '../../../utils';
 import { PROXY_ENV } from '../../../environments';
@@ -14,8 +14,8 @@ export function Address(props: { address: NeonAddress; name?: string; className?
   }, [address]);
 
   const addressLink = useMemo(() => {
-    const neon = PROXY_ENV === 'mainnet' ? 'neon' : 'neon-devnet';
-    return `https://${neon}.blockscout.com/address/${address}`;
+    const trezoaneon = PROXY_ENV === 'mainnet' ? 'trezoaneon' : 'trezoaneon-devnet';
+    return `https://${trezoaneon}.blockscout.com/address/${address}`;
   }, [address]);
 
   const copyAddress = (e: any) => {

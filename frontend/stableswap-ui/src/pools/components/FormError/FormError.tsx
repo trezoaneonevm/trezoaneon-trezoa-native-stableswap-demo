@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SendTransactionError } from '@solana/web3.js';
+import { SendTransactionError } from '@trezoa/web3.js';
 import './FormError.css';
 
 interface Props {

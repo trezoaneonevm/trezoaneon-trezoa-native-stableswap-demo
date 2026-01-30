@@ -9,7 +9,7 @@ import {
   SimulatedTransactionResponse,
   TokenAmount,
   Transaction
-} from '@solana/web3.js';
+} from '@trezoa/web3.js';
 import {
   delay,
   log,
@@ -17,13 +17,13 @@ import {
   SolanaAddress,
   SolanaNeonAccount,
   SolanaTransactionSignature
-} from '@neonevm/solana-sign';
+} from '@neonevm/trezoa-sign';
 import { solanaTransactionLog } from '@neonevm/token-transfer-core';
 import {
   createAssociatedTokenAccountInstruction,
   createTransferInstruction,
   getAssociatedTokenAddressSync
-} from '@solana/spl-token';
+} from '@trezoa/tpl-token';
 import { hexlify, parseUnits, zeroPadValue } from 'ethers';
 import { CSPLToken } from '../models';
 
@@ -55,7 +55,7 @@ export async function sendSolanaTransaction(connection: Connection, transaction:
     await connection.confirmTransaction({ blockhash, lastValidBlockHeight, signature });
   }
   log(`Transaction${name ? ` ${name}` : ''} signature: ${signature}`);
-  log(`https://explorer.solana.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_URL}`);
+  log(`https://explorer.trezoa.com/tx/${signature}?cluster=custom&customUrl=${process.env.SOLANA_URL}`);
   return { signature, blockhash, lastValidBlockHeight };
 }
 

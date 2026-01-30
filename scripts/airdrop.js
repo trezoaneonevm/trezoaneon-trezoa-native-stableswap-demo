@@ -1,5 +1,5 @@
 require('dotenv').config();
-const { Connection, PublicKey, Keypair } = require('@solana/web3.js');
+const { Connection, PublicKey, Keypair } = require('@trezoa/web3.js');
 const { ethers, run } = require('hardhat');
 const { default: bs58 } = require('bs58');
 const {

@@ -1,6 +1,6 @@
 export * from './pool.ts';
 
-import { SPLToken } from '@neonevm/token-transfer-core';
+import { TPLToken } from '@neonevm/token-transfer-core';
 import {
   NeonAddress,
   NeonProxyRpcApi,
@@ -9,12 +9,12 @@ import {
   SolanaAddress,
   SolanaNeonAccount,
   TransactionStatus
-} from '@neonevm/solana-sign';
-import { Connection, PublicKey, Transaction } from '@solana/web3.js';
+} from '@neonevm/trezoa-sign';
+import { Connection, PublicKey, Transaction } from '@trezoa/web3.js';
 import { Contract, JsonRpcProvider } from 'ethers';
 
 // @ts-ignore
-export interface CSPLToken extends SPLToken {
+export interface CSPLToken extends TPLToken {
   chainId?: number;
   logoURI?: string;
 }
